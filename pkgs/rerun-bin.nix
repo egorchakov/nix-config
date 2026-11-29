@@ -5,11 +5,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "rerun-bin";
-  version = "0.43.1";
+  version = "0.44.0";
 
   src = fetchurl {
     url = "https://github.com/rerun-io/rerun/releases/download/${finalAttrs.version}/rerun-cli-${finalAttrs.version}-${stdenvNoCC.hostPlatform.rust.rustcTarget}";
-    hash = "sha256-O627sx0CYzZv49/1LqMbbH/KCq+OjCvU7phev/fmIRk=";
+    hash = "sha256-p0f6CWfhDjFPZOybo6EJVKRQEfIEk6oA/oVBF/jNXqY=";
   };
 
   dontUnpack = true;
