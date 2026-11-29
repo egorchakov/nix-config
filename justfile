@@ -37,19 +37,11 @@ deploy-kits-via BUILDER *KITS: (rex "prefetch")
         deploy --targets ...($selected | each {|kit| $".#($kit).home" })
     }
 
-[positional-arguments]
 update *ARGS:
-    def --wrapped main [...args: string] {
-        let lock = '.tack/pins.lock.json'
-        let previous = open --raw $lock
-        let report = with-env { GH_TOKEN: (^gh auth token --hostname github.com) } {
-            ^tack update --exclude rex ...$args
-        }
-        print $report
-        if (open --raw $lock) != $previous {
-            let body = $report | lines | where { $in =~ ' -> |relocked \(--accept\)' } | str join (char nl)
-            ^git commit --only -m 'chore: update tack pins' -m $body -- $lock .tack/default.nix
-        }
+    with-env {
+        GH_TOKEN: (gh auth token --hostname github.com)
+    } {
+        tack update {{ ARGS }}
     }
 
 bump-rerun version="stable":
