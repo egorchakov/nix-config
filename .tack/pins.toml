@@ -43,6 +43,7 @@ follows.nixpkgs = "nixpkgs"
 [inputs.home-manager]
 url = "github:nix-community/home-manager/master"
 follows.nixpkgs = "nixpkgs"
+patches = ["https://github.com/nix-community/home-manager/pull/10117"]
 
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"

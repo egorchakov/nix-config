@@ -7,63 +7,44 @@
 }:
 let
   system = pkgs.stdenv.hostPlatform.system;
-  toml = pkgs.formats.toml { };
   upstreamLanguages = lib.listToAttrs (
     map (language: lib.nameValuePair language.name language)
       (fromTOML (builtins.readFile "${inputs.mitos}/languages.toml")).language
   );
 in
 {
-  # TODO: Replace configuration generation and wrapping with native Home Manager Mitos support.
-  home.packages = [
-    (pkgs.symlinkJoin {
-      name = "mitos";
-      paths = [ inputs.mitos.packages.${system}.default ];
-      nativeBuildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/ms \
-          --suffix PATH : ${
-            lib.makeBinPath (
-              with pkgs;
-              [
-                clang-tools
-                clippy
-                efm-langserver
-                jq-lsp
-                jqfmt
-                just
-                just-lsp
-                kdlfmt
-                mpls
-                nixd
-                nixfmt-rs
-                nufmt
-                ruff
-                rumdl
-                rust-analyzer
-                rustfmt
-                statix
-                tombi
-                ty
-                vscode-json-languageserver
-                yaml-language-server
-                yamlfmt
-                nushell
-                ron-lsp
-              ]
-            )
-          }
-      '';
-    })
-  ];
+  programs.mitos = {
+    enable = true;
+    package = inputs.mitos.packages.${system}.default;
+    defaultEditor = true;
+    extraPackages = with pkgs; [
+      clang-tools
+      clippy
+      efm-langserver
+      jq-lsp
+      jqfmt
+      just
+      just-lsp
+      kdlfmt
+      mpls
+      nixd
+      nixfmt-rs
+      nufmt
+      ruff
+      rumdl
+      rust-analyzer
+      rustfmt
+      statix
+      tombi
+      ty
+      vscode-json-languageserver
+      yaml-language-server
+      yamlfmt
+      nushell
+      ron-lsp
+    ];
 
-  home.sessionVariables = {
-    EDITOR = "ms";
-    VISUAL = "ms";
-  };
-
-  xdg.configFile = {
-    "mitos/config.toml".source = toml.generate "mitos-config.toml" {
+    settings = {
       theme = "stylix-brighter-comments";
       terminal.true-color = true;
       editor = {
@@ -134,7 +115,7 @@ in
       };
     };
 
-    "mitos/languages.toml".source = toml.generate "mitos-languages.toml" {
+    languages = {
       language = lib.mapAttrsToList (name: language: language // { inherit name; }) {
         jq.formatter = {
           command = "jqfmt";
@@ -197,20 +178,22 @@ in
       };
     };
 
-    "mitos/themes/stylix.toml".source = config.lib.stylix.colors {
-      templateRepo = inputs.stylix.inputs.base16-helix;
-      target = "base16";
-    };
-    "mitos/themes/stylix-brighter-comments.toml".source =
-      toml.generate "mitos-theme-stylix-brighter-comments.toml"
-        {
-          inherits = "stylix";
-          comment = {
-            fg = "#707070";
-            modifiers = [ "italic" ];
-          };
+    themes = {
+      stylix = config.lib.stylix.colors {
+        templateRepo = inputs.stylix.inputs.base16-helix;
+        target = "base16";
+      };
+      stylix-brighter-comments = {
+        inherits = "stylix";
+        comment = {
+          fg = "#707070";
+          modifiers = [ "italic" ];
         };
+      };
+    };
+  };
 
+  xdg.configFile = {
     "mitos/runtime/queries/yaml/injections.scm".text =
       builtins.readFile "${inputs.mitos}/runtime/queries/yaml/injections.scm"
       + "\n"

@@ -120,7 +120,22 @@
     "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
     "narHash": "sha256-Udjs2j0EkvK+qGXKHRIQwXWRgzNBIl4oXSUktuOzbmQ=",
     "lastModified": 1795827905,
-    "public": true
+    "public": true,
+    "patched": {
+      "path": "/nix/store/hkhjl70hb9g07q5x7ar3czn74w7xx4w1-source",
+      "narHash": "sha256-AzxrjVhnZM9gy9kq0reJ03KBuA9kMTfCEE1Lh8y0jAU=",
+      "lastModified": 1795827905,
+      "patches": [
+        {
+          "source": "https://github.com/nix-community/home-manager/pull/10117",
+          "url": "https://github.com/nix-community/home-manager/pull/10117",
+          "file": "patches/home-manager/pr-10117.patch",
+          "sha256": "53cd6ba540aa2bd1ee74c20753d7e655506ef4837934a65e91aebd8ca85c1398",
+          "head": "cb2b9d1a6245ce5ae427516f24032e766a603017"
+        }
+      ],
+      "diff": "24b3db9890104b5b276e294a594be66f5dd73617e790496323ef9e92a9aa3989"
+    }
   },
   "llm-agents": {
     "type": "github",

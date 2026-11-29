@@ -1,0 +1,790 @@
+diff --git a/modules/misc/news/2026/10/2026-10-23_12-00-00.nix b/modules/misc/news/2026/10/2026-10-23_12-00-00.nix
+new file mode 100644
+--- /dev/null
++++ b/modules/misc/news/2026/10/2026-10-23_12-00-00.nix
+@@ -0,0 +1,9 @@
++{
++  time = "2026-10-23T12:00:00+00:00";
++  condition = true;
++  message = ''
++    A new module is available: 'programs.mitos'.
++
++    Mitos is a modal text editor forked from Helix.
++  '';
++}
+diff --git a/modules/programs/mitos.nix b/modules/programs/mitos.nix
+new file mode 100644
+--- /dev/null
++++ b/modules/programs/mitos.nix
+@@ -0,0 +1,293 @@
++{
++  config,
++  lib,
++  pkgs,
++  ...
++}:
++let
++  inherit (lib)
++    literalExpression
++    mkIf
++    mkOption
++    types
++    ;
++
++  cfg = config.programs.mitos;
++  tomlFormat = pkgs.formats.toml { };
++in
++{
++  meta.maintainers = [ lib.maintainers.giomf ];
++
++  options.programs.mitos = {
++    enable = lib.mkEnableOption "mitos text editor";
++
++    package = lib.mkPackageOption pkgs "mitos" { nullable = true; };
++
++    extraPackages = mkOption {
++      type = with types; listOf package;
++      default = [ ];
++      example = literalExpression "[ pkgs.marksman ]";
++      description = "Extra packages available to ms.";
++    };
++
++    extraConfig = mkOption {
++      type = types.lines;
++      default = "";
++      description = ''
++        Extra lines to be appended to the config file.
++        Use this if you would like to maintain order for mitos settings (eg. for minor modes)
++      '';
++      example = literalExpression ''
++        [keys.normal.g] # Reverse Alphabetical Order
++        G = "goto_file_end"
++        g = "goto_file_start"
++      '';
++    };
++
++    defaultEditor = mkOption {
++      type = types.bool;
++      default = false;
++      description = ''
++        Whether to configure {command}`ms` as the default
++        editor using the {env}`EDITOR` and {env}`VISUAL`
++        environment variables.
++      '';
++    };
++
++    settings = mkOption {
++      inherit (tomlFormat) type;
++      default = { };
++      example = {
++        theme = "modus_vivendi";
++        editor = {
++          line-number = "relative";
++          lsp.messages.enable = true;
++        };
++        commands.":W" = ":write!";
++        keys.normal = {
++          space.space = "file_picker";
++          space.w = ":w";
++          space.q = ":q";
++          esc = [
++            "collapse_selection"
++            "keep_primary_selection"
++          ];
++        };
++      };
++      description = ''
++        Configuration written to
++        {file}`$XDG_CONFIG_HOME/mitos/config.toml`.
++
++        See <https://mitos.computer/docs/configuration.html>
++        for the full list of options.
++      '';
++    };
++
++    languages = mkOption {
++      type = types.addCheck tomlFormat.type builtins.isAttrs;
++      default = { };
++      example = literalExpression ''
++        {
++          language-server.typescript-language-server = {
++            command = "''${pkgs.typescript-language-server}/bin/typescript-language-server";
++            args = [ "--stdio" ];
++          };
++
++          language = [{
++            name = "rust";
++            auto-format = false;
++          }];
++        }
++      '';
++      description = ''
++        Language specific configuration at
++        {file}`$XDG_CONFIG_HOME/mitos/languages.toml`.
++
++        See <https://mitos.computer/docs/languages.html>
++        for more information.
++      '';
++    };
++
++    ignores = mkOption {
++      type = types.listOf types.str;
++      default = [ ];
++      example = [
++        ".build/"
++        "!.gitignore"
++      ];
++      description = ''
++        List of paths that should be globally ignored for file picker.
++        Supports the usual ignore and negative ignore (unignore) rules used in `.gitignore` files.
++      '';
++    };
++
++    watcherIgnores = mkOption {
++      type = types.listOf types.str;
++      default = [ ];
++      example = [ "target/" ];
++      description = ''
++        List of paths that should be ignored by the file watcher only, written to
++        {file}`$XDG_CONFIG_HOME/mitos/filesentryignore`.
++        Uses the same rules as {option}`programs.mitos.ignores` and takes priority over them.
++      '';
++    };
++
++    themes = mkOption {
++      type = types.attrsOf (
++        types.oneOf [
++          tomlFormat.type
++          types.path
++          types.lines
++        ]
++      );
++      default = { };
++      example = literalExpression ''
++        {
++          base16 = let
++            transparent = "none";
++            gray = "#665c54";
++            dark-gray = "#3c3836";
++            white = "#fbf1c7";
++            black = "#282828";
++            red = "#fb4934";
++            green = "#b8bb26";
++            yellow = "#fabd2f";
++            orange = "#fe8019";
++            blue = "#83a598";
++            magenta = "#d3869b";
++            cyan = "#8ec07c";
++          in {
++            "ui.menu" = transparent;
++            "ui.menu.selected" = { modifiers = [ "reversed" ]; };
++            "ui.linenr" = { fg = gray; bg = dark-gray; };
++            "ui.popup" = { modifiers = [ "reversed" ]; };
++            "ui.linenr.selected" = { fg = white; bg = black; modifiers = [ "bold" ]; };
++            "ui.selection" = { fg = black; bg = blue; };
++            "ui.selection.primary" = { modifiers = [ "reversed" ]; };
++            "comment" = { fg = gray; };
++            "ui.statusline" = { fg = white; bg = dark-gray; };
++            "ui.statusline.inactive" = { fg = dark-gray; bg = white; };
++            "ui.help" = { fg = dark-gray; bg = white; };
++            "ui.cursor" = { modifiers = [ "reversed" ]; };
++            "variable" = red;
++            "variable.builtin" = orange;
++            "constant.numeric" = orange;
++            "constant" = orange;
++            "attributes" = yellow;
++            "type" = yellow;
++            "ui.cursor.match" = { fg = yellow; modifiers = [ "underlined" ]; };
++            "string" = green;
++            "variable.other.member" = red;
++            "constant.character.escape" = cyan;
++            "function" = blue;
++            "constructor" = blue;
++            "special" = blue;
++            "keyword" = magenta;
++            "label" = magenta;
++            "namespace" = blue;
++            "diff.plus" = green;
++            "diff.delta" = yellow;
++            "diff.minus" = red;
++            "diagnostic" = { modifiers = [ "underlined" ]; };
++            "ui.gutter" = { bg = black; };
++            "info" = blue;
++            "hint" = dark-gray;
++            "debug" = dark-gray;
++            "warning" = yellow;
++            "error" = red;
++          };
++        }
++      '';
++      description = ''
++        Each theme is written to
++        {file}`$XDG_CONFIG_HOME/mitos/themes/theme-name.toml`.
++        Where the name of each attribute is the theme-name (in the example "base16").
++
++        See <https://mitos.computer/docs/themes.html>
++        for the full list of options.
++      '';
++    };
++  };
++
++  config = mkIf cfg.enable {
++    assertions = lib.singleton {
++      assertion = cfg.extraPackages != [ ] -> cfg.package != null;
++      message = "programs.mitos.extraPackages require programs.mitos.package to not be null";
++    };
++
++    home.packages = lib.mkIf (cfg.package != null) (
++      if cfg.extraPackages != [ ] then
++        [
++          (pkgs.symlinkJoin {
++            name = "${lib.getName cfg.package}-wrapped-${lib.getVersion cfg.package}";
++            paths = [ cfg.package ];
++            preferLocalBuild = true;
++            nativeBuildInputs = [ pkgs.makeWrapper ];
++            postBuild = ''
++              wrapProgram $out/bin/ms \
++                --suffix PATH : ${lib.makeBinPath cfg.extraPackages}
++            '';
++          })
++        ]
++      else
++        [ cfg.package ]
++    );
++
++    home.sessionVariables = mkIf cfg.defaultEditor {
++      EDITOR = "ms";
++      VISUAL = "ms";
++    };
++
++    xdg.configFile =
++      let
++        pkillPrefix = if pkgs.stdenv.hostPlatform.isDarwin then "/usr" else pkgs.procps;
++        onChange = "${pkillPrefix}/bin/pkill -USR1 -u $USER -x '(ms|\\.ms-wrapped)' || true";
++
++        settings =
++          let
++            hasSettings = cfg.settings != { };
++            hasExtraConfig = cfg.extraConfig != "";
++          in
++          {
++            "mitos/config.toml" = mkIf (hasSettings || hasExtraConfig) {
++              inherit onChange;
++              source =
++                let
++                  configFile = tomlFormat.generate "config.toml" cfg.settings;
++                  extraConfigFile = pkgs.writeText "extra-config.toml" (
++                    lib.optionalString hasSettings "\n" + cfg.extraConfig
++                  );
++                in
++                pkgs.runCommand "mitos-config.toml" { } ''
++                  cat ${configFile} ${extraConfigFile} >> $out
++                '';
++            };
++            "mitos/languages.toml" = mkIf (cfg.languages != { }) {
++              inherit onChange;
++              source = tomlFormat.generate "mitos-languages-config" cfg.languages;
++            };
++            "mitos/ignore" = mkIf (cfg.ignores != [ ]) {
++              text = lib.concatStringsSep "\n" cfg.ignores + "\n";
++            };
++            "mitos/filesentryignore" = mkIf (cfg.watcherIgnores != [ ]) {
++              text = lib.concatStringsSep "\n" cfg.watcherIgnores + "\n";
++            };
++          };
++
++        themes = lib.mapAttrs' (
++          n: v:
++          lib.nameValuePair "mitos/themes/${n}.toml" {
++            inherit onChange;
++            source =
++              if lib.isString v then
++                pkgs.writeText "mitos-theme-${n}" v
++              else if builtins.isPath v || lib.isStorePath v then
++                v
++              else
++                tomlFormat.generate "mitos-theme-${n}" v;
++          }
++        ) cfg.themes;
++      in
++      settings // themes;
++  };
++}
+diff --git a/tests/modules/programs/mitos/default.nix b/tests/modules/programs/mitos/default.nix
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/default.nix
+@@ -0,0 +1,6 @@
++{
++  mitos-empty-settings = ./empty-settings.nix;
++  mitos-example-settings = ./example-settings.nix;
++  mitos-null-package = ./null-package.nix;
++  mitos-only-extraconfig = ./only-extraconfig.nix;
++}
+diff --git a/tests/modules/programs/mitos/empty-settings.nix b/tests/modules/programs/mitos/empty-settings.nix
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/empty-settings.nix
+@@ -0,0 +1,11 @@
++{ config, ... }:
++{
++  programs.mitos = {
++    enable = true;
++    package = config.lib.test.mkStubPackage { name = "mitos"; };
++  };
++
++  nmt.script = ''
++    assertPathNotExists home-files/.config/mitos
++  '';
++}
+diff --git a/tests/modules/programs/mitos/example-settings.nix b/tests/modules/programs/mitos/example-settings.nix
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/example-settings.nix
+@@ -0,0 +1,263 @@
++{ config, ... }:
++{
++  programs.mitos = {
++    enable = true;
++    package = config.lib.test.mkStubPackage { name = "mitos"; };
++
++    settings = {
++      theme = {
++        light = "modus_operandi";
++        dark = "base16";
++      };
++      editor = {
++        line-number = "relative";
++        lsp.messages.enable = true;
++      };
++      commands.":wq" = [
++        ":write"
++        ":quit"
++      ];
++      keys.normal = {
++        space.space = "file_picker";
++        space.w = ":w";
++        space.q = ":q";
++        esc = [
++          "collapse_selection"
++          "keep_primary_selection"
++        ];
++      };
++    };
++
++    extraConfig = ''
++      [keys.normal.G]
++      G = "goto_file_end"
++      g = "goto_file_start"
++    '';
++
++    languages = {
++      language-server.typescript-language-server =
++        let
++          typescript-language-server = config.lib.test.mkStubPackage {
++            outPath = "@typescript-language-server@";
++          };
++          typescript = config.lib.test.mkStubPackage { outPath = "@typescript@"; };
++        in
++        {
++          command = "${typescript-language-server}/bin/typescript-language-server";
++          args = [
++            "--stdio"
++            "--tsserver-path=${typescript}/lib/node_modules/typescript/lib"
++          ];
++        };
++
++      language = [
++        {
++          name = "rust";
++          auto-format = false;
++        }
++      ];
++    };
++
++    ignores = [
++      ".build/"
++      "!.gitignore"
++    ];
++
++    watcherIgnores = [ "target/" ];
++
++    themes = {
++      base16 =
++        let
++          transparent = "none";
++          gray = "#665c54";
++          dark-gray = "#3c3836";
++          white = "#fbf1c7";
++          black = "#282828";
++          red = "#fb4934";
++          green = "#b8bb26";
++          yellow = "#fabd2f";
++          orange = "#fe8019";
++          blue = "#83a598";
++          magenta = "#d3869b";
++          cyan = "#8ec07c";
++        in
++        {
++          "ui.menu" = transparent;
++          "ui.menu.selected" = {
++            modifiers = [ "reversed" ];
++          };
++          "ui.linenr" = {
++            fg = gray;
++            bg = dark-gray;
++          };
++          "ui.popup" = {
++            modifiers = [ "reversed" ];
++          };
++          "ui.linenr.selected" = {
++            fg = white;
++            bg = black;
++            modifiers = [ "bold" ];
++          };
++          "ui.selection" = {
++            fg = black;
++            bg = blue;
++          };
++          "ui.selection.primary" = {
++            modifiers = [ "reversed" ];
++          };
++          "comment" = {
++            fg = gray;
++          };
++          "ui.statusline" = {
++            fg = white;
++            bg = dark-gray;
++          };
++          "ui.statusline.inactive" = {
++            fg = dark-gray;
++            bg = white;
++          };
++          "ui.help" = {
++            fg = dark-gray;
++            bg = white;
++          };
++          "ui.cursor" = {
++            modifiers = [ "reversed" ];
++          };
++          "variable" = red;
++          "variable.builtin" = orange;
++          "constant.numeric" = orange;
++          "constant" = orange;
++          "attributes" = yellow;
++          "type" = yellow;
++          "ui.cursor.match" = {
++            fg = yellow;
++            modifiers = [ "underlined" ];
++          };
++          "string" = green;
++          "variable.other.member" = red;
++          "constant.character.escape" = cyan;
++          "function" = blue;
++          "constructor" = blue;
++          "special" = blue;
++          "keyword" = magenta;
++          "label" = magenta;
++          "namespace" = blue;
++          "diff.plus" = green;
++          "diff.delta" = yellow;
++          "diff.minus" = red;
++          "diagnostic" = {
++            modifiers = [ "underlined" ];
++          };
++          "ui.gutter" = {
++            bg = black;
++          };
++          "info" = blue;
++          "hint" = dark-gray;
++          "debug" = dark-gray;
++          "warning" = yellow;
++          "error" = red;
++        };
++      string = ''
++        attributes = "#fabd2f"
++        constant = "#fe8019"
++        "constant.character.escape" = "#8ec07c"
++        "constant.numeric" = "#fe8019"
++        constructor = "#83a598"
++        debug = "#3c3836"
++        "diff.delta" = "#fabd2f"
++        "diff.minus" = "#fb4934"
++        "diff.plus" = "#b8bb26"
++        error = "#fb4934"
++        function = "#83a598"
++        hint = "#3c3836"
++        info = "#83a598"
++        keyword = "#d3869b"
++        label = "#d3869b"
++        namespace = "#83a598"
++        special = "#83a598"
++        string = "#b8bb26"
++        type = "#fabd2f"
++        "ui.menu" = "none"
++        variable = "#fb4934"
++        "variable.builtin" = "#fe8019"
++        "variable.other.member" = "#fb4934"
++        warning = "#fabd2f"
++
++        [comment]
++        fg = "#665c54"
++
++        [diagnostic]
++        modifiers = ["underlined"]
++
++        ["ui.cursor"]
++        modifiers = ["reversed"]
++
++        ["ui.cursor.match"]
++        fg = "#fabd2f"
++        modifiers = ["underlined"]
++
++        ["ui.gutter"]
++        bg = "#282828"
++
++        ["ui.help"]
++        bg = "#fbf1c7"
++        fg = "#3c3836"
++
++        ["ui.linenr"]
++        bg = "#3c3836"
++        fg = "#665c54"
++
++        ["ui.linenr.selected"]
++        bg = "#282828"
++        fg = "#fbf1c7"
++        modifiers = ["bold"]
++
++        ["ui.menu.selected"]
++        modifiers = ["reversed"]
++
++        ["ui.popup"]
++        modifiers = ["reversed"]
++
++        ["ui.selection"]
++        bg = "#83a598"
++        fg = "#282828"
++
++        ["ui.selection.primary"]
++        modifiers = ["reversed"]
++
++        ["ui.statusline"]
++        bg = "#3c3836"
++        fg = "#fbf1c7"
++
++        ["ui.statusline.inactive"]
++        bg = "#fbf1c7"
++        fg = "#3c3836"
++      '';
++      path = ./theme-base16-expected.toml;
++    };
++  };
++
++  nmt.script = ''
++    assertFileContent \
++      home-files/.config/mitos/config.toml \
++      ${./settings-expected.toml}
++    assertFileContent \
++      home-files/.config/mitos/languages.toml \
++      ${./languages-expected.toml}
++    assertFileContent \
++      home-files/.config/mitos/ignore \
++      ${./ignore-expected}
++    assertFileContent \
++      home-files/.config/mitos/filesentryignore \
++      ${builtins.toFile "filesentryignore-expected" "target/\n"}
++    assertFileContent \
++      home-files/.config/mitos/themes/base16.toml \
++      ${./theme-base16-expected.toml}
++    assertFileContent \
++      home-files/.config/mitos/themes/string.toml \
++      ${./theme-base16-expected.toml}
++    assertFileContent \
++      home-files/.config/mitos/themes/path.toml \
++      ${./theme-base16-expected.toml}
++  '';
++}
+diff --git a/tests/modules/programs/mitos/ignore-expected b/tests/modules/programs/mitos/ignore-expected
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/ignore-expected
+@@ -0,0 +1,2 @@
++.build/
++!.gitignore
+diff --git a/tests/modules/programs/mitos/languages-expected.toml b/tests/modules/programs/mitos/languages-expected.toml
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/languages-expected.toml
+@@ -0,0 +1,7 @@
++[[language]]
++auto-format = false
++name = "rust"
++
++[language-server.typescript-language-server]
++args = ["--stdio", "--tsserver-path=@typescript@/lib/node_modules/typescript/lib"]
++command = "@typescript-language-server@/bin/typescript-language-server"
+diff --git a/tests/modules/programs/mitos/null-package-expected.toml b/tests/modules/programs/mitos/null-package-expected.toml
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/null-package-expected.toml
+@@ -0,0 +1,3 @@
++[editor]
++line-number = "relative"
++
+diff --git a/tests/modules/programs/mitos/null-package.nix b/tests/modules/programs/mitos/null-package.nix
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/null-package.nix
+@@ -0,0 +1,14 @@
++{
++  programs.mitos = {
++    enable = true;
++    package = null;
++    settings.editor.line-number = "relative";
++  };
++
++  nmt.script = ''
++    assertPathNotExists home-path/bin/ms
++    assertFileContent \
++      home-files/.config/mitos/config.toml \
++      ${./null-package-expected.toml}
++  '';
++}
+diff --git a/tests/modules/programs/mitos/only-extraconfig-expected.toml b/tests/modules/programs/mitos/only-extraconfig-expected.toml
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/only-extraconfig-expected.toml
+@@ -0,0 +1,2 @@
++[editor.auto-pairs]
++enable = false
+diff --git a/tests/modules/programs/mitos/only-extraconfig.nix b/tests/modules/programs/mitos/only-extraconfig.nix
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/only-extraconfig.nix
+@@ -0,0 +1,17 @@
++{ config, ... }:
++{
++  programs.mitos = {
++    enable = true;
++    package = config.lib.test.mkStubPackage { name = "mitos"; };
++    extraConfig = ''
++      [editor.auto-pairs]
++      enable = false
++    '';
++  };
++
++  nmt.script = ''
++    assertFileContent \
++      home-files/.config/mitos/config.toml \
++      ${./only-extraconfig-expected.toml}
++  '';
++}
+diff --git a/tests/modules/programs/mitos/settings-expected.toml b/tests/modules/programs/mitos/settings-expected.toml
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/settings-expected.toml
+@@ -0,0 +1,24 @@
++[commands]
++":wq" = [":write", ":quit"]
++
++[editor]
++line-number = "relative"
++
++[editor.lsp.messages]
++enable = true
++
++[keys.normal]
++esc = ["collapse_selection", "keep_primary_selection"]
++
++[keys.normal.space]
++q = ":q"
++space = "file_picker"
++w = ":w"
++
++[theme]
++dark = "base16"
++light = "modus_operandi"
++
++[keys.normal.G]
++G = "goto_file_end"
++g = "goto_file_start"
+diff --git a/tests/modules/programs/mitos/theme-base16-expected.toml b/tests/modules/programs/mitos/theme-base16-expected.toml
+new file mode 100644
+--- /dev/null
++++ b/tests/modules/programs/mitos/theme-base16-expected.toml
+@@ -0,0 +1,74 @@
++attributes = "#fabd2f"
++constant = "#fe8019"
++"constant.character.escape" = "#8ec07c"
++"constant.numeric" = "#fe8019"
++constructor = "#83a598"
++debug = "#3c3836"
++"diff.delta" = "#fabd2f"
++"diff.minus" = "#fb4934"
++"diff.plus" = "#b8bb26"
++error = "#fb4934"
++function = "#83a598"
++hint = "#3c3836"
++info = "#83a598"
++keyword = "#d3869b"
++label = "#d3869b"
++namespace = "#83a598"
++special = "#83a598"
++string = "#b8bb26"
++type = "#fabd2f"
++"ui.menu" = "none"
++variable = "#fb4934"
++"variable.builtin" = "#fe8019"
++"variable.other.member" = "#fb4934"
++warning = "#fabd2f"
++
++[comment]
++fg = "#665c54"
++
++[diagnostic]
++modifiers = ["underlined"]
++
++["ui.cursor"]
++modifiers = ["reversed"]
++
++["ui.cursor.match"]
++fg = "#fabd2f"
++modifiers = ["underlined"]
++
++["ui.gutter"]
++bg = "#282828"
++
++["ui.help"]
++bg = "#fbf1c7"
++fg = "#3c3836"
++
++["ui.linenr"]
++bg = "#3c3836"
++fg = "#665c54"
++
++["ui.linenr.selected"]
++bg = "#282828"
++fg = "#fbf1c7"
++modifiers = ["bold"]
++
++["ui.menu.selected"]
++modifiers = ["reversed"]
++
++["ui.popup"]
++modifiers = ["reversed"]
++
++["ui.selection"]
++bg = "#83a598"
++fg = "#282828"
++
++["ui.selection.primary"]
++modifiers = ["reversed"]
++
++["ui.statusline"]
++bg = "#3c3836"
++fg = "#fbf1c7"
++
++["ui.statusline.inactive"]
++bg = "#fbf1c7"
++fg = "#3c3836"
