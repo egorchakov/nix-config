@@ -37,13 +37,6 @@ deploy-kits-via BUILDER *KITS: (rex "prefetch")
         deploy --targets ...($selected | each {|kit| $".#($kit).home" })
     }
 
-update *ARGS:
-    with-env {
-        GH_TOKEN: (gh auth token --hostname github.com)
-    } {
-        tack update {{ ARGS }}
-    }
-
 bump-rerun version="stable":
     nix-update --flake --override-filename pkgs/rerun-bin.nix --version="{{ version }}" rerun-bin
 

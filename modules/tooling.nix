@@ -62,6 +62,23 @@
 
       devShells.default =
         with pkgs;
+        let
+          tackWithGhAuth = symlinkJoin {
+            name = "tack";
+            paths = [ inputs.tack.packages.${stdenv.hostPlatform.system}.default ];
+            nativeBuildInputs = [ makeWrapper ];
+            postBuild = ''
+              wrapProgram "$out/bin/tack" --run '
+                if [[ -z $GITHUB_TOKEN && -z $GH_TOKEN ]]; then
+                  if GH_TOKEN=$(${lib.getExe gh} auth token --hostname github.com 2>/dev/null); then
+                    export GH_TOKEN
+                  elif [[ -t 2 ]]; then
+                    echo "tack: warning: no token from gh for github.com (gh auth login)" >&2
+                  fi
+                fi'
+            '';
+          };
+        in
         mkShell {
           name = "nix-config";
           inputsFrom = [ config.pre-commit.devShell ];
@@ -79,7 +96,7 @@
             openssh
             ragenix
             rom
-            inputs.tack.packages.${stdenv.hostPlatform.system}.default
+            tackWithGhAuth
           ];
         };
     };
