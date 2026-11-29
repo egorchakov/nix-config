@@ -59,8 +59,7 @@ in
       };
       settings.git.diffRenderers = [
         {
-          type = "extDiff";
-          command = "${lib.getExe config.programs.difftastic.package} --color=always --background={{colorScheme}} --context={{diffContext}} --width={{width}}";
+          command = "${lib.getExe config.programs.delta.package} --{{colorScheme}} --paging=never --width={{width}}";
         }
       ];
     };
