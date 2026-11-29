@@ -68,6 +68,7 @@ follows.nixpkgs = "nixpkgs"
 
 [inputs.nixpkgs]
 url = "github:nixos/nixpkgs/nixpkgs-unstable"
+patches = ["https://github.com/NixOS/nixpkgs/pull/589762"]
 
 [inputs.pohuy]
 url = "github:smixs/pohuy"
