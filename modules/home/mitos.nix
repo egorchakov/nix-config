@@ -6,16 +6,19 @@
   ...
 }:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  # Read Mitos defaults during evaluation, including when evaluating Linux homes on macOS.
+  mitosSrc = builtins.fetchTarball {
+    inherit (pkgs.mitos-unwrapped.src) url;
+    sha256 = pkgs.mitos-unwrapped.src.outputHash;
+  };
   upstreamLanguages = lib.listToAttrs (
     map (language: lib.nameValuePair language.name language)
-      (fromTOML (builtins.readFile "${inputs.mitos}/languages.toml")).language
+      (fromTOML (builtins.readFile "${mitosSrc}/languages.toml")).language
   );
 in
 {
   programs.mitos = {
     enable = true;
-    package = inputs.mitos.packages.${system}.default;
     defaultEditor = true;
     extraPackages = with pkgs; [
       clang-tools
@@ -195,12 +198,12 @@ in
 
   xdg.configFile = {
     "mitos/runtime/queries/yaml/injections.scm".text =
-      builtins.readFile "${inputs.mitos}/runtime/queries/yaml/injections.scm"
+      builtins.readFile "${mitosSrc}/runtime/queries/yaml/injections.scm"
       + "\n"
       + builtins.readFile ./mitos/runtime/queries/yaml/injections.scm;
     "mitos/runtime/queries/just".source = pkgs.applyPatches {
       name = "mitos-just-queries";
-      src = "${inputs.mitos}/runtime/queries/just";
+      src = "${mitosSrc}/runtime/queries/just";
       patches = [ ./patches/just-injections.patch ];
     };
   };

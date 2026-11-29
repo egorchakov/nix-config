@@ -146,7 +146,7 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
+    mitos
     nextdns
     libreoffice-stable
     hunspell

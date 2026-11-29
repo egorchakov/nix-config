@@ -12,7 +12,6 @@
     "git-hooks": "github:cachix/git-hooks.nix",
     "home-manager": "github:nix-community/home-manager/master",
     "llm-agents": "github:numtide/llm-agents.nix",
-    "mitos": "github:mitos-editor/mitos/main",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "nix-index-database": "github:nix-community/nix-index-database",
     "nixos-hardware": "github:NixOS/nixos-hardware",
@@ -146,15 +145,6 @@
     "lastModified": 1795940014,
     "public": true
   },
-  "mitos": {
-    "type": "github",
-    "owner": "mitos-editor",
-    "repo": "mitos",
-    "rev": "8171aa7d8a916dc5188ae6ca34c560dfdd7daa49",
-    "narHash": "sha256-GRjwiAuLg2lzvyGmztC3ttMFlh5H7wxegCqimCmU+KA=",
-    "lastModified": 1795902885,
-    "public": true
-  },
   "nix-homebrew": {
     "type": "github",
     "owner": "zhaofengli",
@@ -191,8 +181,8 @@
     "lastModified": 1795959198,
     "public": true,
     "patched": {
-      "path": "/nix/store/8lpx0srs2jjmmls6fd0w25hxmcd2zs5m-source",
-      "narHash": "sha256-+YKGWyLxCWpC1bLvUnFR+vV/V/vlNyhXn6Np3OCpXDg=",
+      "path": "/nix/store/5argan6q50wa1vm47yb0f6ragdwnwlnm-source",
+      "narHash": "sha256-xxqPfleKl8UYHR7vJ4rxOcRFEHRBJ8vBo0HOKt+Om80=",
       "lastModified": 1795959198,
       "patches": [
         {
@@ -201,9 +191,16 @@
           "file": "patches/nixpkgs/pr-589762.patch",
           "sha256": "45a62ea6e08b2a46a1814cb911b2b7c4324d9bce73318f6002a23f8c03738d5c",
           "head": "7ace7edd669b4af6c56742466c3fa737b70bcf7f"
+        },
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/576743",
+          "url": "https://github.com/NixOS/nixpkgs/pull/576743",
+          "file": "patches/nixpkgs/pr-576743.patch",
+          "sha256": "7881f2d16a314f375a39c727c07681f0889a516fc62fca14963d303e3c977b57",
+          "head": "674102a245357f3116cf95198ef6170f5a564b43"
         }
       ],
-      "diff": "af8b508724ecc63fa7f3b5ee984de02ee7974789878fc45fd26fb62b3673491d"
+      "diff": "d5698cf6e33558a959225758511ee572d46ff23627a3857c85e0a4893d7c2da1"
     }
   },
   "pohuy": {

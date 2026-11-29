@@ -29,6 +29,8 @@
         settings.excludes = [
           ".git/*"
           ".tack/default.nix"
+          ".tack/diffs/**"
+          ".tack/patches/**"
         ];
         settings.formatter = {
           deadnix.priority = 1;
@@ -44,6 +46,7 @@
       pre-commit = {
         settings = {
           package = pkgs.prek;
+          excludes = [ "^\\.tack/(diffs|patches)/" ];
           hooks = {
             treefmt = {
               enable = true;

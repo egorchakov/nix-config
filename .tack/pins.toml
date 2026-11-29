@@ -50,11 +50,6 @@ url = "github:numtide/llm-agents.nix"
 follows.flake-parts = "flake-parts"
 follows.treefmt-nix = "treefmt-nix"
 
-# TODO: Replace with pkgs.mitos once available in the pinned Nixpkgs.
-[inputs.mitos]
-url = "github:mitos-editor/mitos/main"
-follows.nixpkgs = "nixpkgs"
-
 [inputs.nix-homebrew]
 url = "github:zhaofengli/nix-homebrew"
 
@@ -68,7 +63,7 @@ follows.nixpkgs = "nixpkgs"
 
 [inputs.nixpkgs]
 url = "github:nixos/nixpkgs/nixpkgs-unstable"
-patches = ["https://github.com/NixOS/nixpkgs/pull/589762"]
+patches = ["https://github.com/NixOS/nixpkgs/pull/589762", "https://github.com/NixOS/nixpkgs/pull/576743"]
 
 [inputs.pohuy]
 url = "github:smixs/pohuy"
