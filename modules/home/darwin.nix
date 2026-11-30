@@ -39,7 +39,6 @@ in
   programs.mcp.servers.rerun = {
     enabled = true;
     command = lib.getExe rerun;
-    args = [ "viewer-mcp" ];
-    env.RUST_LOG = "re_viewer_mcp=info,warn";
+    args = [ "mcp" ];
   };
 }
