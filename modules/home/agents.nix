@@ -39,6 +39,12 @@ in
 
     mcp.enable = true;
 
+    antigravity-cli = {
+      enable = true;
+      package = inputs.llm-agents.packages.${system}.antigravity-cli;
+      enableMcpIntegration = true;
+    };
+
     codex = {
       enable = true;
       enableMcpIntegration = true;
