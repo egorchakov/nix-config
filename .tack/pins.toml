@@ -87,10 +87,6 @@ follows.flake-parts = "flake-parts"
 follows.nixpkgs = "nixpkgs"
 follows.systems = "llm-agents/systems"
 
-[inputs.tack]
-url = "github:manic-systems/tack"
-tag = "v{version}"
-
 [inputs.treefmt-nix]
 url = "github:numtide/treefmt-nix"
 follows.nixpkgs = "nixpkgs"

@@ -21,7 +21,6 @@
     "rust-skills": "github:actionbook/rust-skills",
     "srvos": "github:nix-community/srvos",
     "stylix": "github:nix-community/stylix",
-    "tack": "github:manic-systems/tack",
     "treefmt-nix": "github:numtide/treefmt-nix"
   },
   "agenix": {
@@ -242,17 +241,6 @@
     "narHash": "sha256-Mv2wmGmur+kkEF3WdSfqrwrraAbRTnYjMPKVoWHpLd8=",
     "lastModified": 1795894783,
     "public": true
-  },
-  "tack": {
-    "type": "github",
-    "owner": "manic-systems",
-    "repo": "tack",
-    "rev": "393ed432b3321a44a87e8a588552b51d5dad8f6e",
-    "narHash": "sha256-CUECELH3ty3Imlmbt88IC+ZkUxHPyd3FHuN9WWG4P+c=",
-    "lastModified": 1795730888,
-    "public": true,
-    "tag": "v2.0.0",
-    "version": "2.0.0"
   },
   "treefmt-nix": {
     "type": "github",

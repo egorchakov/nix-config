@@ -68,7 +68,7 @@
         let
           tackWithGhAuth = symlinkJoin {
             name = "tack";
-            paths = [ inputs.tack.packages.${stdenv.hostPlatform.system}.default ];
+            paths = [ tack ];
             nativeBuildInputs = [ makeWrapper ];
             postBuild = ''
               wrapProgram "$out/bin/tack" --run '
