@@ -78,6 +78,7 @@ in
         # code
         ## do
           - strive for the absolute cleanest and tighest design
+          - make implicit state machines explicit
           - use native library APIs instead of custom helpers
           - use third-party libraries where applicable
           - keep README updates concise and minimal
