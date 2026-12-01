@@ -57,7 +57,10 @@
     direnv = {
       enable = true;
       silent = true;
-      config.global.warn_timeout = "0";
+      config = {
+        global.warn_timeout = "0";
+        whitelist.prefix = [ "${config.home.homeDirectory}/dev/" ];
+      };
       nix-direnv.enable = true;
     };
 
