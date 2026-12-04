@@ -70,7 +70,7 @@ url = "github:smixs/pohuy"
 type = "fetch"
 
 [inputs.rex]
-url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz"
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
 follows.nixpkgs = "nixpkgs"
 
 [inputs.rust-skills]

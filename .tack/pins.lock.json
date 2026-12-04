@@ -17,7 +17,7 @@
     "nixos-hardware": "github:NixOS/nixos-hardware",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
     "pohuy": "github:smixs/pohuy",
-    "rex": "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz",
+    "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "rust-skills": "github:actionbook/rust-skills",
     "srvos": "github:nix-community/srvos",
     "stylix": "github:nix-community/stylix",
@@ -212,9 +212,9 @@
   },
   "rex": {
     "type": "tarball",
-    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.0-snapshot.2912.tar.gz",
-    "narHash": "sha256-vdex/M+BujaVELD9KM0VT02Ul5LJFj3XjdxAeHmQFmM=",
-    "lastModified": 1796278964
+    "url": "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz",
+    "narHash": "sha256-XsMHbwTwIsvGv53ffvOh1uXjt6u3FiDJWQxrCCQEXO0=",
+    "lastModified": 1796316660
   },
   "rust-skills": {
     "type": "github",

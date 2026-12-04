@@ -12,9 +12,4 @@ in
     publicKeys = builtins.attrValues recipients;
     armor = true;
   };
-
-  "rex.netrc.age" = {
-    publicKeys = builtins.attrValues recipients;
-    armor = true;
-  };
 }

@@ -4,17 +4,17 @@ set shell := ["nu", "-c"]
 set default-script
 set lazy
 
-deploy *ARGS: (rex "prefetch")
+deploy *ARGS:
     deploy {{ ARGS }} --no-demarcate-output -- --log-format internal-json o+e>| rom
 
-deploy-ml *ARGS: (rex "prefetch")
+deploy-ml *ARGS:
     deploy --groups ml {{ ARGS }}
 
-deploy-kits *ARGS: (rex "prefetch")
+deploy-kits *ARGS:
     deploy --groups kits {{ ARGS }}
 
 [positional-arguments]
-deploy-kits-via BUILDER *KITS: (rex "prefetch")
+deploy-kits-via BUILDER *KITS:
     def main [builder: string, ...kits: string] {
         let nodes = (nix eval --json .#deploy.nodes
             --apply 'builtins.mapAttrs (_: node: { inherit (node) groups hostname sshUser; })'
@@ -39,24 +39,3 @@ deploy-kits-via BUILDER *KITS: (rex "prefetch")
 
 bump-rerun version="stable":
     nix-update --flake --override-filename pkgs/rerun-bin.nix --version="{{ version }}" rerun-bin
-
-[positional-arguments]
-rex action="prefetch":
-    def main [action: string] {
-        if $action not-in [prefetch update] { error make { msg: "Expected rex prefetch or rex update" } }
-        let pins = open .tack/pins.lock.json
-        let tmp = mktemp --directory
-        try {
-            let netrc = mktemp --tmpdir-path $tmp netrc.XXXXXX
-            ^nix run $"github:($pins.nixpkgs.owner)/($pins.nixpkgs.repo)/($pins.nixpkgs.rev)#age" -- --decrypt --identity ~/.ssh/id_ed25519 secrets/rex.netrc.age out> $netrc
-            if $action == "update" {
-                let conf = $tmp | path join 'nix.conf'
-                $"netrc-file = ($netrc)\n" | save $conf
-                TACK_NIX_CONF_TOKENS=1 NIX_USER_CONF_FILES=$conf ^tack update rex
-            } else {
-                ^nix flake prefetch $"($pins.rex.url)?narHash=($pins.rex.narHash)" --option netrc-file $netrc
-            }
-        } finally {
-            rm --recursive $tmp
-        }
-    }

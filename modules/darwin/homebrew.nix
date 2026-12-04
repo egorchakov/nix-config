@@ -21,6 +21,7 @@
       "uhk-agent"
       "display-pilot"
       "zerotier-one"
+      "rex-app"
     ];
     onActivation = {
       cleanup = "uninstall";
