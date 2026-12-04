@@ -17,8 +17,8 @@ in
           path = git-surgeon.src;
           subdir = "skills";
         };
-        pohuy = {
-          path = inputs.pohuy;
+        rerun = {
+          path = inputs.rerun-skills;
           subdir = "skills";
         };
         rust = {
@@ -33,6 +33,7 @@ in
           structure = "link";
           dest = ".agents/skills";
         };
+        antigravity.enable = true;
         claude.enable = true;
       };
     };

@@ -17,7 +17,7 @@
     "nix-index-database": "github:nix-community/nix-index-database",
     "nixos-hardware": "github:NixOS/nixos-hardware",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
-    "pohuy": "github:smixs/pohuy",
+    "rerun-skills": "github:rerun-io/rerun",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "rust-skills": "github:actionbook/rust-skills",
     "srvos": "github:nix-community/srvos",
@@ -232,13 +232,18 @@
       "diff": "d5698cf6e33558a959225758511ee572d46ff23627a3857c85e0a4893d7c2da1"
     }
   },
-  "pohuy": {
+  "rerun-skills": {
     "type": "github",
-    "owner": "smixs",
-    "repo": "pohuy",
-    "rev": "56a6277d44c91a8a102607f60fbc08aa0eaa99f2",
-    "narHash": "sha256-FkiRLIzlDCGWi+U83RKANeeD8ExAnPqvjlOqgV9wNnc=",
-    "lastModified": 1789543128
+    "owner": "rerun-io",
+    "repo": "rerun",
+    "rev": "cc0b70b91196c9a186e62ab89fec88b42f0a802c",
+    "narHash": "sha256-/a5IaEbRcSYjg870dAPUAbYxBE3tCunMOsvZGkLUwfY=",
+    "lastModified": 1796399453,
+    "archive": {
+      "hash": "sha256-lICobu4VWR6W97ijFok9IHUSNz13fZHWP0qdlorHP1k=",
+      "outHash": "sha256-PeLdbz831FVx5+TFiD2z+7UpU1mF1HhGZZEBVMXz0HY="
+    },
+    "public": true
   },
   "rex": {
     "type": "tarball",
