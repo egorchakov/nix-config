@@ -67,9 +67,9 @@
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "1722c669c27ac41528d73e4933f4bbede026f34b",
-    "narHash": "sha256-ODt8fCTzG7Ijfja5S9j9Ea9Gle0XJrbeVRwuCG58ut8=",
-    "lastModified": 1796097184,
+    "rev": "577bc862f3874459327c8b4cdf40c276c7e3f496",
+    "narHash": "sha256-WCJhx2FSyKfD6WUafVV0uQdMSzxHh6deihCY1P5zvRg=",
+    "lastModified": 1796352728,
     "public": true
   },
   "deploy-rs": {
@@ -83,9 +83,9 @@
   },
   "determinate": {
     "type": "tarball",
-    "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/determinate/3.24.3/01a1f12b-29f0-7623-8ebb-9b32a98f9538/source.tar.gz?rev=49968eb8f0f1a3c9c8790e9ead7ce7b5196f6c0f&revCount=458",
-    "narHash": "sha256-cIFgw0dKxzQULB8OSVLsXSrKfPfWzfzJA17rss9dqCg=",
-    "lastModified": 1795047501
+    "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/determinate/3.24.4/01a23c05-dd52-7a02-8081-97ac861da5a7/source.tar.gz?rev=aeef61335cc78ee07f1daf14df6d7bb974707ee3&revCount=459",
+    "narHash": "sha256-lUfjGFpzjALy6Ac2XvkVfYKkXJnUoh+z108wxTtr3BA=",
+    "lastModified": 1796303348
   },
   "flake-parts": {
     "type": "github",
@@ -118,13 +118,13 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "2804134ce5809d705ea299e4f98ad4552b065788",
-    "narHash": "sha256-6Z1TGu7XPMSZEXnRZM9VyoWw6y3qiJp6RNUXbZVXj48=",
-    "lastModified": 1796271879,
+    "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+    "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+    "lastModified": 1796309565,
     "patched": {
-      "path": "/nix/store/qdqmziw7p6nbkn50xgvca38wbbq3nv7h-source",
-      "narHash": "sha256-Q3LBkKqSszeSyK2sCP1sH24CRNdBHKQQP71XrWvp7DM=",
-      "lastModified": 1796271879,
+      "path": "/nix/store/m96afm8zn00xib864wzsfxakzbz74xzp-source",
+      "narHash": "sha256-Oa261Pf3cBy4torFobcKNjKRTFYXTwuHj3IO75dT8Bk=",
+      "lastModified": 1796309565,
       "patches": [
         {
           "source": "https://github.com/nix-community/home-manager/pull/10117",
@@ -170,9 +170,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
-    "narHash": "sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY=",
-    "lastModified": 1796228076,
+    "rev": "adcd8ef6beb3fb21745a28f88683ca20a6d5bc22",
+    "narHash": "sha256-OmMnI/NIT1sjJGYdmhV2VxLsufMrf8RspR82FFk+B/M=",
+    "lastModified": 1796382122,
     "public": true
   },
   "nix-homebrew": {
@@ -267,9 +267,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "stylix",
-    "rev": "3482216365d1a373c31b5d500a8671ff78f66a10",
-    "narHash": "sha256-Mv2wmGmur+kkEF3WdSfqrwrraAbRTnYjMPKVoWHpLd8=",
-    "lastModified": 1795894783,
+    "rev": "2cb86ec704362b44bac4e3659af05f0b7c875217",
+    "narHash": "sha256-EL5vU9eD5SHjqjgd7XnTiAUGw2YQWBXVftq3Q709tFw=",
+    "lastModified": 1796333424,
     "public": true
   },
   "treefmt-nix": {
