@@ -11,6 +11,7 @@
     "flake-utils": "github:numtide/flake-utils",
     "git-hooks": "github:cachix/git-hooks.nix",
     "home-manager": "github:nix-community/home-manager/master",
+    "iets": "github:numtide/iets/v0.3.0",
     "llm-agents": "github:numtide/llm-agents.nix",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "nix-index-database": "github:nix-community/nix-index-database",
@@ -134,6 +135,35 @@
         }
       ],
       "diff": "24b3db9890104b5b276e294a594be66f5dd73617e790496323ef9e92a9aa3989"
+    }
+  },
+  "iets": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "iets",
+    "rev": "264a6e8b331e17d9bf69401033c827df45305751",
+    "narHash": "sha256-Ha54qPd8zLns/VhqLHMZS7rPCakrY2WVQKuJm/VfvpA=",
+    "lastModified": 1796246997,
+    "public": true,
+    "patched": {
+      "path": "/nix/store/zhfvb80005rf67dpp1mz269fczchgknz-source",
+      "narHash": "sha256-diiCuUyagsdQspblmKdGGN4qvgR7YrkbgR2mZ9NbtNU=",
+      "lastModified": 1796246997,
+      "patches": [
+        {
+          "source": "patches/iets/determinate-settings.patch",
+          "file": "patches/iets/determinate-settings.patch",
+          "sha256": "772d82e2f383f49372174f898e25a2a08bcfe8940086f334f7510305f70def5d"
+        },
+        {
+          "source": "https://github.com/numtide/iets/pull/763",
+          "url": "https://github.com/numtide/iets/pull/763",
+          "file": "patches/iets/pr-763.patch",
+          "sha256": "8aaa03977af2e567c19e3f91a5c81fb48e331e265f065404a6cac93beca04975",
+          "head": "b8b7511b5ec10961da87d38fa6723bcc6086729c"
+        }
+      ],
+      "diff": "3c767d7bf60ba7fb073ea9dd5e4756e2af43b46b2d0ac9f761781f5fe4c46fb7"
     }
   },
   "llm-agents": {

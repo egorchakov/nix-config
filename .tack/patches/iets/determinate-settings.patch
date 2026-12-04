@@ -1,0 +1,9 @@
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -442,5 +442,5 @@
+     fn note_ignored(&self) {
+         for (name, value) in &self.settings {
+-            if !is_known(name) {
++            if !is_known(name) && !matches!(name.as_str(), "eval-cores" | "lazy-trees") {
+                 let raw = format!("unknown setting '{name}'");
+                 ignored::note("unknown-setting", name, raw);

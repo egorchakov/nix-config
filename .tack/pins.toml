@@ -45,6 +45,14 @@ url = "github:nix-community/home-manager/master"
 follows.nixpkgs = "nixpkgs"
 patches = ["https://github.com/nix-community/home-manager/pull/10117"]
 
+[inputs.iets]
+url = "github:numtide/iets/v0.3.0"
+follows.nixpkgs = "nixpkgs"
+patches = [
+  "patches/iets/determinate-settings.patch",
+  "https://github.com/numtide/iets/pull/763",
+]
+
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
 follows.flake-parts = "flake-parts"

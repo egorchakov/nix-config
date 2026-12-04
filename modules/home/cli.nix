@@ -4,6 +4,11 @@
   inputs,
   ...
 }:
+let
+  system = pkgs.stdenv.hostPlatform.system;
+  iets = inputs.iets.packages.${system}.default;
+  determinateNix = inputs.determinate.inputs.nix.packages.${system}.default;
+in
 {
   imports = [ inputs.nix-index-database.homeModules.default ];
   home = {
@@ -16,6 +21,8 @@
       duckdb
       chafa
       rom
+      iets
+      (inputs.iets.lib.mkClassic pkgs iets determinateNix)
     ];
 
     file.".duckdbrc".text = ''
@@ -62,6 +69,7 @@
         whitelist.prefix = [ "${config.home.homeDirectory}/dev/" ];
       };
       nix-direnv.enable = true;
+      stdlib = builtins.readFile "${inputs.iets}/nix/direnvrc";
     };
 
     atuin = {

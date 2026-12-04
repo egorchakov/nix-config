@@ -92,6 +92,7 @@
             direnv
             gh
             gitMinimal
+            config.packages.iets
             nix-direnv
             (nix-update.override {
               nix = inputs.determinate.inputs.nix.packages.${stdenv.hostPlatform.system}.default;

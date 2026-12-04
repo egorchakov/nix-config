@@ -161,7 +161,10 @@
         {
           _module.args.pkgs = pkgs;
 
-          packages = lib.optionalAttrs (system == "aarch64-darwin") {
+          packages = {
+            iets = inputs.iets.packages.${system}.default;
+          }
+          // lib.optionalAttrs (system == "aarch64-darwin") {
             rerun-bin = pkgs.callPackage ./pkgs/rerun-bin.nix { };
           };
 
