@@ -13,8 +13,8 @@ diff --git a/src/config.rs b/src/config.rs
 diff --git a/src/source/scm/git.rs b/src/source/scm/git.rs
 --- a/src/source/scm/git.rs
 +++ b/src/source/scm/git.rs
-@@ -250,6 +250,26 @@
-     !root.join(".git").exists() && root.join("HEAD").is_file()
+@@ -274,6 +274,26 @@
+     Ok(Some(blobs))
  }
  
 +/// A linked work tree has a `.git` file that names its git directory.
@@ -37,9 +37,9 @@ diff --git a/src/source/scm/git.rs b/src/source/scm/git.rs
 +    }
 +}
 +
- /// Reads exactly the requested batch frames directly into their owning buffers.
- fn read_blobs(out: &mut impl BufRead, count: usize) -> io::Result<Option<Vec<Vec<u8>>>> {
-     let mut header = Vec::new();
+ /// The bytes of each blob in `oids`, in order, read by several `git cat-file
+ /// --batch` at once: inflating them is the cost, and it is per blob.
+ fn cat_blobs(root: &Path, oids: &[&[u8]]) -> Result<Option<Vec<Vec<u8>>>, String> {
 @@ -550,8 +570,10 @@
              Some(h) => of_rev(root, &["log", "-1", "--format=%ct", h])?,
              None => 0,
@@ -88,7 +88,15 @@ diff --git a/src/source/scm/git.rs b/src/source/scm/git.rs
      }
  }
  
-@@ -745,6 +758,46 @@
+@@ -700,6 +713,7 @@
+     use crate::source::SourceRef;
+     use crate::store::nar::tests::{Tree, tree};
+     use crate::sys::internal_string;
++    use crate::trace::watch::watched;
+     use rstest::rstest;
+ 
+     #[cfg(unix)]
+@@ -745,6 +759,46 @@
          assert!(!marker.exists(), "the fsmonitor ran");
      }
  
@@ -124,7 +132,7 @@ diff --git a/src/source/scm/git.rs b/src/source/scm/git.rs
 +        let snap = Git.snapshot(&trace, &wt).unwrap();
 +        assert!(!snap.countable, "a shallow work tree counts its revisions");
 +        let dot = wt.join(".git");
-+        let bad: Vec<_> = crate::trace::watch::watched(&trace.take(), &[])
++        let bad: Vec<_> = watched(&trace.take(), &[])
 +            .into_iter()
 +            .map(|w| w.path)
 +            .filter(|p| Path::new(p).starts_with(&dot))
