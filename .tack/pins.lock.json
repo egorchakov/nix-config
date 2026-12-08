@@ -11,7 +11,7 @@
     "flake-utils": "github:numtide/flake-utils",
     "git-hooks": "github:cachix/git-hooks.nix",
     "home-manager": "github:nix-community/home-manager/master",
-    "iets": "github:numtide/iets/v0.3.0",
+    "iets": "github:numtide/iets",
     "llm-agents": "github:numtide/llm-agents.nix",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "nix-index-database": "github:nix-community/nix-index-database",
@@ -118,13 +118,13 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
-    "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
-    "lastModified": 1796619730,
+    "rev": "8eb1f6c4d3ab977a0d154dd4f057cdebefaacc1e",
+    "narHash": "sha256-CtXp+8J+20o1ujJIWB8DDrRlKYeEKhdS8BHajrOI93E=",
+    "lastModified": 1796710576,
     "patched": {
-      "path": "/nix/store/63prc984xw7mkr3f0gj0rp5w282fvp8j-source",
-      "narHash": "sha256-n3BmPxhnKdHGokKhSn32U+aRN2Q1EIMRBxcu7VpvpFA=",
-      "lastModified": 1796619730,
+      "path": "/nix/store/cv7pigws9lq84sw8jyzjy53iilmpr9ii-source",
+      "narHash": "sha256-UAVh4uToOUE/PIayYs97pWslED0gLa8Pw1kjsUdZ6Yw=",
+      "lastModified": 1796710576,
       "patches": [
         {
           "source": "https://github.com/nix-community/home-manager/pull/10117",
@@ -141,38 +141,32 @@
     "type": "github",
     "owner": "numtide",
     "repo": "iets",
-    "rev": "264a6e8b331e17d9bf69401033c827df45305751",
-    "narHash": "sha256-Ha54qPd8zLns/VhqLHMZS7rPCakrY2WVQKuJm/VfvpA=",
-    "lastModified": 1796246997,
-    "public": true,
+    "rev": "be6a2f93510e8aed5506ede6c89391dafe15372b",
+    "narHash": "sha256-FI3c+i5BoDun5RAau5B2UBN7LSO9jfOPNPmHcq51Tio=",
+    "lastModified": 1796682722,
     "patched": {
-      "path": "/nix/store/kc2vgyjh8vkswl82kkn0wqgy2h4ynzki-source",
-      "narHash": "sha256-FTtGcHGF0/K1032G2T9H1HivWuQjNUGm+s3zjOw7lSo=",
-      "lastModified": 1796246997,
+      "path": "/nix/store/fx10wl8r7q6v2ndfm0pykkslk8n2acli-source",
+      "narHash": "sha256-Sea+c3wUE8ZiIO5bjtehD7WHUhOoh2HaQh8stY5bRSs=",
+      "lastModified": 1796682722,
       "patches": [
         {
           "source": "patches/iets/determinate-settings.patch",
           "file": "patches/iets/determinate-settings.patch",
           "sha256": "772d82e2f383f49372174f898e25a2a08bcfe8940086f334f7510305f70def5d"
-        },
-        {
-          "source": "https://github.com/numtide/iets/pull/763",
-          "url": "https://github.com/numtide/iets/pull/763",
-          "file": "patches/iets/pr-763.patch",
-          "sha256": "72ff64d508ee67a96b051e02084bee2fd77589871baf9a8740f947e546659dfc",
-          "head": "78df70ef4335ebb5e650f33f9621e28fed2340a0"
         }
       ],
-      "diff": "af05e1ab68e116865c0eb1c8abc8864add55c6ee2fd267c1797f57d4316f9c72"
-    }
+      "diff": "68a0c6acea319b7d23010d54f92ca2b18f4a7c8ef3edac1ca17823d95785bdb8"
+    },
+    "tag": "v0.4.1",
+    "version": "0.4.1"
   },
   "llm-agents": {
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "461dff56ddbc1b0bce660a80638014beabf05722",
-    "narHash": "sha256-QD2pliGxqkxR3tnsKUY8uxaz2tU99DJZ9oBnXbijzFw=",
-    "lastModified": 1796632994,
+    "rev": "703363a2be47705b2da0fe9f5a223fce99217274",
+    "narHash": "sha256-YJTz/5PWR2F7LVelZou2VoHkiQAw0eBY5W077QAyg7o=",
+    "lastModified": 1796713126,
     "public": true
   },
   "nix-homebrew": {
@@ -206,13 +200,13 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
-    "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
-    "lastModified": 1796122893,
+    "rev": "9166c1c574e359658c018c4a8a852ded7e553a18",
+    "narHash": "sha256-sIqF3AGEo0BfrfsKxVQ5jdtEAwMInffjfJ5QCdL83lw=",
+    "lastModified": 1796307004,
     "patched": {
-      "path": "/nix/store/84qn73z00gi7jc5vm94pl7yl3zbxaam7-source",
-      "narHash": "sha256-0agvn6MZP4qcLqesdhZGxMuKxVyUgZf/CFc2wjkf9Pc=",
-      "lastModified": 1796122893,
+      "path": "/nix/store/0jxr0c2hyc4pv6dkm5c3n7gi9cx31nx8-source",
+      "narHash": "sha256-Hkfp7MzsC8zwETyhOcqaKbrgBfWPhHHemcXa+Wz/rPU=",
+      "lastModified": 1796307004,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/589762",
@@ -225,23 +219,23 @@
           "source": "https://github.com/NixOS/nixpkgs/pull/576743",
           "url": "https://github.com/NixOS/nixpkgs/pull/576743",
           "file": "patches/nixpkgs/pr-576743.patch",
-          "sha256": "0ea47c385c578f048df688db41a8df594a70283d5632c9f85c89dbb2bbc0b81e",
-          "head": "3a45e154320d63f3f939040e8e5b3cdacb353879"
+          "sha256": "9df63405b52bbff5d0c392b313ee652eeae3bea1c9f9e7cff72bdad7571533c8",
+          "head": "94d27d96ed3549e05944b2afb59c76d0652301d5"
         }
       ],
-      "diff": "83de19ee2ae34674f815eb4b75e5763ae225f35b817cef835532692c74401026"
+      "diff": "798a1624e2b229a0e2fdb55ac9a87f8b75ead2603c88c9b17fe634ad40935944"
     }
   },
   "rerun-skills": {
     "type": "github",
     "owner": "rerun-io",
     "repo": "rerun",
-    "rev": "fc44b57d3475258e0c8a721f87befe51dc8d2920",
-    "narHash": "sha256-tuOQDDSkTshUfkEdja35FI9Y2zvJ7YKCVZC/d/WMA8Y=",
-    "lastModified": 1796635201,
+    "rev": "ae465a3e2d86a13c2d32fe4bfa6d337903a2097c",
+    "narHash": "sha256-NNgHzmbTxVTXjsXRbasfUQhStR/MH5xmAPiItHThIyg=",
+    "lastModified": 1796719065,
     "archive": {
-      "hash": "sha256-1fV6JlIz0uIU/H832Iig33W2BDiS9wWN2jctstPfuxQ=",
-      "outHash": "sha256-J4DIj09x9GasrKBDZ8XDzsa/Bigc2ywa6xdvmg7y60c="
+      "hash": "sha256-qJW6zdDqB0dt2Zs78Bk/GfxbiWHK8c6u/fIUkD3JiDY=",
+      "outHash": "sha256-lXYeKjbVOMP/XozER0YNlMbFkrP0DDhBxVt/F9n9VCE="
     },
     "public": true
   },
@@ -281,9 +275,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "treefmt-nix",
-    "rev": "6a8b297e5511e51b6da5b6c72de8ff85aba1dcaf",
-    "narHash": "sha256-E2C564piKu5af5zZVZh2xQjz/eH45Dj8o8xRGfzT5L0=",
-    "lastModified": 1796276933,
+    "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
+    "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
+    "lastModified": 1796678579,
     "public": true
   }
 }

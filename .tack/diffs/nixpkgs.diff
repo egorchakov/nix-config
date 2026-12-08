@@ -3706,7 +3706,7 @@ diff --git a/pkgs/by-name/mi/mitos/package.nix b/pkgs/by-name/mi/mitos/package.n
 new file mode 100644
 --- /dev/null
 +++ b/pkgs/by-name/mi/mitos/package.nix
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,170 @@
 +{
 +  lib,
 +  runCommand,
@@ -3747,6 +3747,13 @@ new file mode 100644
 +      // {
 +        # already fixed in the revision mitos pins
 +        tree-sitter-tlaplus = prev.tree-sitter-tlaplus.overrideAttrs { dontPatch = true; };
++        # GCC >= 16 miscompiles the scanner (strict aliasing), segfaults on any html tag
++        # https://github.com/themixednuts/tree-sitter-htmlx/pull/2
++        tree-sitter-svelte = prev.tree-sitter-svelte.overrideAttrs (old: {
++          env = old.env // {
++            CFLAGS = "${old.env.CFLAGS} -fno-strict-aliasing";
++          };
++        });
 +      }
 +      # bindings/swift has case-colliding dirs that merge on Darwin
 +      //

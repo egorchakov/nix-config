@@ -46,12 +46,10 @@ follows.nixpkgs = "nixpkgs"
 patches = ["https://github.com/nix-community/home-manager/pull/10117"]
 
 [inputs.iets]
-url = "github:numtide/iets/v0.3.0"
+url = "github:numtide/iets"
+tag = "v{version}"
 follows.nixpkgs = "nixpkgs"
-patches = [
-  "patches/iets/determinate-settings.patch",
-  "https://github.com/numtide/iets/pull/763",
-]
+patches = ["patches/iets/determinate-settings.patch"]
 
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
