@@ -1,5 +1,5 @@
 diff --git a/pkgs/by-name/wo/worktrunk-sync/package.nix b/pkgs/by-name/wo/worktrunk-sync/package.nix
-index e5050b511da990..ed94a4d29edd46 100644
+index e5050b511da990..8904abffd3ae5a 100644
 --- a/pkgs/by-name/wo/worktrunk-sync/package.nix
 +++ b/pkgs/by-name/wo/worktrunk-sync/package.nix
 @@ -10,17 +10,17 @@
@@ -7,7 +7,7 @@ index e5050b511da990..ed94a4d29edd46 100644
  rustPlatform.buildRustPackage (finalAttrs: {
    pname = "worktrunk-sync";
 -  version = "0.3.1";
-+  version = "0.6.0";
++  version = "0.6.1";
    __structuredAttrs = true;
  
    src = fetchFromGitHub {
@@ -15,11 +15,11 @@ index e5050b511da990..ed94a4d29edd46 100644
      repo = "worktrunk-sync";
      tag = "v${finalAttrs.version}";
 -    hash = "sha256-WrSFpUHLjl6rJa3f0cNxlGC/Im0NZD1/uxeuiZrrqMs=";
-+    hash = "sha256-AqZ8oqh6ih3W1fbGQJhmX8jjHOE9i8KEont66qFm2Co=";
++    hash = "sha256-9EOC0nwohFdPQLjCMVl/Aq7yGo7FMJJFtxJLq7jcJxw=";
    };
  
 -  cargoHash = "sha256-oYmZl1upgFeUKSHSBX0j+bYQ1cSZGtmGFc/k6a5ruVE=";
-+  cargoHash = "sha256-8OX+lCP9AQY7YXv1ASf7oImIsmNxs1Msp2AqZU+Jjzw=";
++  cargoHash = "sha256-9v+96wIsldpvr/KRvRy2dTPIiQVvuXsXNhvOIsy//eE=";
  
    nativeBuildInputs = [ makeWrapper ];
  
