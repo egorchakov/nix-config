@@ -2,6 +2,24 @@
 let
   system = pkgs.stdenv.hostPlatform.system;
   git-surgeon = inputs.llm-agents.packages.${system}.git-surgeon;
+  context = ''
+    # code
+      - DO strive for the absolute cleanest and tighest design
+      - DO make implicit state machines explicit
+      - DO use native library APIs instead of custom helpers
+      - DO use third-party libraries where applicable
+      - DO keep README updates concise and minimal
+      - DO use nushell syntax when giving command examples
+      - DO NOT over-abstract
+      - DO NOT over-comment
+      - DO NOT introduce superfluous structures or single/few-use helpers
+      - DO NOT add tests unless instructed otherwise
+      - DO NOT optimize for backwards compatibility unless instructed otherwise
+
+    # pull requests
+      - follow the conventional commits specifications
+      - add mermaid diagrams to PR descriptions where applicable
+  '';
 in
 {
   imports = [ inputs.agent-skills.homeManagerModules.default ];
@@ -51,6 +69,8 @@ in
       enableMcpIntegration = true;
       package = inputs.llm-agents.packages.${system}.codex;
       plugins = [ "${pkgs.worktrunk.src}/plugins/worktrunk" ];
+      inherit context;
+
       settings = {
         model = "gpt-6.2-sol";
         model_reasoning_effort = "xhigh";
@@ -81,32 +101,30 @@ in
           context_management.experimental_mode = true;
         };
       };
-      context = ''
-        # code
-        ## do
-          - strive for the absolute cleanest and tighest design
-          - make implicit state machines explicit
-          - use native library APIs instead of custom helpers
-          - use third-party libraries where applicable
-          - keep README updates concise and minimal
-          - use nushell syntax when giving command examples
-
-        ## do not
-          - over-abstract
-          - over-comment
-          - introduce superfluous structures or single/few-use helpers
-          - add tests unless instructed otherwise
-
-        # pull requests
-        - follow the conventional commits specifications
-        - add mermaid diagrams to PR descriptions where applicable
-      '';
     };
+
+    worktrunk.claudeCodeIntegration.enable = true;
 
     claude-code = {
       enable = true;
       package = inputs.llm-agents.packages.${system}.claude-code;
       enableMcpIntegration = true;
+      mutableSettings = true;
+      inherit context;
+
+      settings = {
+        model = "opus";
+        modelSettings.claude-opus-5-5.effortLevel = "xhigh";
+        fastMode = true;
+        env.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
+
+        permissions.defaultMode = "bypassPermissions";
+        sandbox.enabled = false;
+
+        theme = "dark-ansi";
+        tui = "fullscreen";
+        viewMode = "default";
+      };
     };
   };
 }
