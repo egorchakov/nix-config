@@ -7,7 +7,7 @@
 }:
 let
   # Read Mitos defaults during evaluation, including when evaluating Linux homes on macOS.
-  mitosSrc = builtins.fetchTarball {
+  mitosSrc = fetchTarball {
     inherit (pkgs.mitos-unwrapped.src) url;
     sha256 = pkgs.mitos-unwrapped.src.outputHash;
   };
