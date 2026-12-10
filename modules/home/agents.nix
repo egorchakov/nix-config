@@ -112,6 +112,14 @@ in
       mutableSettings = true;
       inherit context;
 
+      lspServers.rust-analyzer = {
+        command = "${pkgs.writeShellScript "claude-rust-analyzer" ''
+          export PATH="''${PATH:+$PATH:}${pkgs.rust-analyzer}/bin"
+          exec rust-analyzer "$@"
+        ''}";
+        extensionToLanguage.".rs" = "rust";
+      };
+
       settings = {
         model = "opus";
         modelSettings.claude-opus-5-5.effortLevel = "xhigh";
