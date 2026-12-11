@@ -76,16 +76,16 @@
     "type": "github",
     "owner": "serokell",
     "repo": "deploy-rs",
-    "rev": "34e1c5895f8bfd00e2dfb12548c0041407dce717",
-    "narHash": "sha256-ea7wYJkqFgqdr4+mw1XCdykljxRPCiLioTpwLPr5jXg=",
-    "lastModified": 1796424812,
+    "rev": "56ceacc7431bf090cfdb7ac397b95bc0c5d47f9a",
+    "narHash": "sha256-qXGanHYAkL9Jrm1B95Objemsn1XQRIwNNgLMizboyeM=",
+    "lastModified": 1796925338,
     "public": true
   },
   "determinate": {
     "type": "tarball",
-    "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/determinate/3.24.5/01a242ec-eaa5-7693-a078-2a3e09434a17/source.tar.gz?rev=74beb03c2e07da1c2d34380d19b9c4fcf9e1d655&revCount=460",
-    "narHash": "sha256-9fDojxDYOxz3cHePIJUJZyshsix1+K8nl1OSpHkJjQk=",
-    "lastModified": 1796419154
+    "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/determinate/3.25.0/01a261f6-799a-7f42-8c75-59aa029b2dde/source.tar.gz?rev=b609a4fe751b56bb8928093e935a9b85ef653722&revCount=461",
+    "narHash": "sha256-5raN1WPx52c+KVwnaqNwMpljzISYc3srtbtCV/D/Etk=",
+    "lastModified": 1796939874
   },
   "flake-parts": {
     "type": "github",
@@ -164,9 +164,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "e641f80b4ed274d2eafaadef87d9fa8590edd6a0",
-    "narHash": "sha256-wXvZDH4OY4dFYOuGhD0nlzorXDypJL15cLWxl8DyA7U=",
-    "lastModified": 1796892309,
+    "rev": "84b87906204873b30028e5a8259005ed1eda8936",
+    "narHash": "sha256-rAuOgRKrgR1OBGJPrLU024cN81/igrq0IwH1mFNE6eU=",
+    "lastModified": 1796983949,
     "public": true
   },
   "nix-homebrew": {
@@ -191,9 +191,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixos-hardware",
-    "rev": "1a1580fdca23cb28a98e75784529a189542ab01e",
-    "narHash": "sha256-51FTui4/k5GFl9Zg+sKkLd/wzJeqkpzS8jzzxhT1dms=",
-    "lastModified": 1796859093,
+    "rev": "0837393fc236f9decb96b58db40e637cef852410",
+    "narHash": "sha256-vEeIESsXzY8A7cbv5ZdZ47ManqEcfrxcX6qUUvoxqQU=",
+    "lastModified": 1796906369,
     "public": true
   },
   "nixpkgs": {
@@ -230,12 +230,12 @@
     "type": "github",
     "owner": "rerun-io",
     "repo": "rerun",
-    "rev": "8edcf74a0677e7a4089502499f8532da3236b722",
-    "narHash": "sha256-+Xn+LdyI3+74aWJtNFz29TNq/vHk7ruFqP2lp+ox4pE=",
-    "lastModified": 1796897576,
+    "rev": "90a35a5ea88f2f1a2de104a26a12b779e21b1800",
+    "narHash": "sha256-O959HxvNQvuym+s4Uz3C8gp+46ICgsTODBQageCHkGM=",
+    "lastModified": 1796982753,
     "archive": {
-      "hash": "sha256-zh6QZYAjdrLAkOYoNPbtUfuguR1nRCYNiRF2lDk4GJM=",
-      "outHash": "sha256-GPms63OQZl5Nc0VWr/EkM4RGP4GLKHgm3QeHi0CjEMU="
+      "hash": "sha256-XJVITTXn96+IiflpOuHhUP9+02MjA8PLTaqRcXYygu4=",
+      "outHash": "sha256-w4mwjS0I5a1Zb4s4BWjnTOpuz5MEleam3OCmOEkXpPg="
     },
     "public": true
   },
