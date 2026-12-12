@@ -72,7 +72,7 @@ in
       inherit context;
 
       settings = {
-        model = "gpt-6.2-sol";
+        model = "gpt-6.3-astra";
         model_reasoning_effort = "xhigh";
         plan_mode_reasoning_effort = "xhigh";
         service_tier = "fast";
@@ -97,6 +97,7 @@ in
         };
         features = {
           code_mode.enabled = true;
+          config_tools = true;
           prevent_idle_sleep = true;
           context_management.experimental_mode = true;
         };
