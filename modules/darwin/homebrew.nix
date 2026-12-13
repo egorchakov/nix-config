@@ -22,6 +22,7 @@
       "display-pilot"
       "zerotier-one"
       "rex-app"
+      "telegram"
     ];
     onActivation = {
       cleanup = "uninstall";
