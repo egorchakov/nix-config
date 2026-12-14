@@ -12,6 +12,7 @@ let
       - DO use nushell syntax when giving command examples
       - DO NOT over-abstract
       - DO NOT over-comment
+      - DO NOT introduce unnecessary complexity, especially accidental
       - DO NOT introduce superfluous structures or single/few-use helpers
       - DO NOT add tests unless instructed otherwise
       - DO NOT optimize for backwards compatibility unless instructed otherwise
