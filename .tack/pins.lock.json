@@ -12,6 +12,7 @@
     "git-hooks": "github:cachix/git-hooks.nix",
     "home-manager": "github:nix-community/home-manager/master",
     "iets": "github:numtide/iets",
+    "inshellah": "github:manic-systems/inshellah",
     "llm-agents": "github:numtide/llm-agents.nix",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "nix-index-database": "github:nix-community/nix-index-database",
@@ -159,6 +160,15 @@
     },
     "tag": "v0.4.1",
     "version": "0.4.1"
+  },
+  "inshellah": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "inshellah",
+    "rev": "57f5f704ed74c015bf1de1aad362e4b2962a3145",
+    "narHash": "sha256-jbFVHGu/tAi0AArVSLh76hBamDOgLZ7RQQA6AG6xoeM=",
+    "lastModified": 1795426402,
+    "public": true
   },
   "llm-agents": {
     "type": "github",

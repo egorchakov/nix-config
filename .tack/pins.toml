@@ -51,6 +51,10 @@ tag = "v{version}"
 follows.nixpkgs = "nixpkgs"
 patches = ["patches/iets/determinate-settings.patch"]
 
+[inputs.inshellah]
+url = "github:manic-systems/inshellah"
+follows.nixpkgs = "nixpkgs"
+
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
 follows.flake-parts = "flake-parts"

@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -21,6 +22,7 @@ in
       duckdb
       chafa
       rom
+      inputs.inshellah.packages.${system}.default
       iets
       (inputs.iets.lib.mkClassic pkgs iets determinateNix)
     ];
@@ -52,6 +54,14 @@ in
     };
     nix-your-shell.enable = true;
     carapace.enable = true;
+    nushell.extraConfig = lib.mkAfter ''
+      let carapace = $env.config.completions.external.completer
+      $env.config.completions.external.completer = {|place|
+          do --ignore-errors $carapace $place | default --empty {
+              try { ^inshellah complete ...$place.command | from json }
+          }
+      }
+    '';
     nh = {
       enable = true;
       flake = "${config.home.homeDirectory}/dev/nix-config";
