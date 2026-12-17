@@ -20,6 +20,9 @@ let
     # pull requests
       - follow the conventional commits specifications
       - add mermaid diagrams to PR descriptions where applicable
+
+    # interaction
+      - when suggesting changes, evaluate impact on complexity and LoC
   '';
 in
 {
