@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   primaryMonitors = [
     "^PHL 346B1C$"
@@ -13,14 +13,35 @@ let
     "built-in"
   ];
 
-  builtInMonitor = [ "built-in" ];
+  workspaces = lib.genAttrs' (lib.range 1 10) (
+    n:
+    lib.nameValuePair (toString n) (
+      if n <= 2 then
+        primaryMonitors
+      else if n <= 6 then
+        secondaryMonitors
+      else
+        [ "built-in" ]
+    )
+  );
+
+  workspaceBindings = lib.concatMapAttrs (
+    workspace: _:
+    let
+      key = if workspace == "10" then "0" else workspace;
+    in
+    {
+      "alt-${key}" = "workspace ${workspace}";
+      "alt-shift-${key}" = "move-node-to-workspace ${workspace}";
+    }
+  ) workspaces;
 in
 {
   programs.aerospace = {
     enable = true;
     launchd.enable = true;
     settings = {
-      mode.main.binding = {
+      mode.main.binding = workspaceBindings // {
         alt-enter = "exec-and-forget open -n -a ${config.programs.ghostty.package}/Applications/Ghostty.app";
         alt-o = "exec-and-forget open -n -b com.google.Chrome";
         alt-q = "close --quit-if-last-window";
@@ -36,26 +57,6 @@ in
         alt-shift-l = "move right";
         alt-shift-minus = "resize smart -50";
         alt-shift-equal = "resize smart +50";
-        alt-1 = "workspace 1";
-        alt-2 = "workspace 2";
-        alt-3 = "workspace 3";
-        alt-4 = "workspace 4";
-        alt-5 = "workspace 5";
-        alt-6 = "workspace 6";
-        alt-7 = "workspace 7";
-        alt-8 = "workspace 8";
-        alt-9 = "workspace 9";
-        alt-0 = "workspace 10";
-        alt-shift-1 = "move-node-to-workspace 1";
-        alt-shift-2 = "move-node-to-workspace 2";
-        alt-shift-3 = "move-node-to-workspace 3";
-        alt-shift-4 = "move-node-to-workspace 4";
-        alt-shift-5 = "move-node-to-workspace 5";
-        alt-shift-6 = "move-node-to-workspace 6";
-        alt-shift-7 = "move-node-to-workspace 7";
-        alt-shift-8 = "move-node-to-workspace 8";
-        alt-shift-9 = "move-node-to-workspace 9";
-        alt-shift-0 = "move-node-to-workspace 10";
         alt-tab = "workspace-back-and-forth";
         alt-shift-tab = "move-workspace-to-monitor --wrap-around next";
         alt-shift-semicolon = "mode service";
@@ -94,18 +95,7 @@ in
           "mode main"
         ];
       };
-      workspace-to-monitor-force-assignment = {
-        "1" = primaryMonitors;
-        "2" = primaryMonitors;
-        "3" = secondaryMonitors;
-        "4" = secondaryMonitors;
-        "5" = secondaryMonitors;
-        "6" = secondaryMonitors;
-        "7" = builtInMonitor;
-        "8" = builtInMonitor;
-        "9" = builtInMonitor;
-        "10" = builtInMonitor;
-      };
+      workspace-to-monitor-force-assignment = workspaces;
       on-window-detected = [
         {
           "if".app-id = "com.tinyspeck.slackmacgap";

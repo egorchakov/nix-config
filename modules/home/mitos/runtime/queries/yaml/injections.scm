@@ -1,79 +1,21 @@
 (block_mapping_pair
   key:
-  (flow_node
-    (plain_scalar
-      (string_scalar)
-      @_query))
+  (flow_node (plain_scalar (string_scalar) @_key))
   value:
-  (block_node
-    (block_scalar)
-    @injection.content)
-  (#eq? @_query "query")
+  [
+    (block_node (block_scalar) @injection.content)
+    (flow_node (plain_scalar (string_scalar) @injection.content))
+    (flow_node [(double_quote_scalar) (single_quote_scalar)] @injection.content)]
+  (#eq? @_key "query")
   (#set! injection.language "sql"))
 
 (block_mapping_pair
   key:
-  (flow_node
-    (plain_scalar
-      (string_scalar)
-      @_query))
+  (flow_node (plain_scalar (string_scalar) @_key))
   value:
-  (flow_node
-    (plain_scalar
-      (string_scalar)
-      @injection.content))
-  (#eq? @_query "query")
-  (#set! injection.language "sql"))
-
-(block_mapping_pair
-  key:
-  (flow_node
-    (plain_scalar
-      (string_scalar)
-      @_query))
-  value:
-  (flow_node
-    [(double_quote_scalar) (single_quote_scalar)]
-    @injection.content)
-  (#eq? @_query "query")
-  (#set! injection.language "sql"))
-
-(block_mapping_pair
-  key:
-  (flow_node
-    (plain_scalar
-      (string_scalar)
-      @_hparams_jq))
-  value:
-  (block_node
-    (block_scalar)
-    @injection.content)
-  (#eq? @_hparams_jq "hparams_jq")
-  (#set! injection.language "jq"))
-
-(block_mapping_pair
-  key:
-  (flow_node
-    (plain_scalar
-      (string_scalar)
-      @_hparams_jq))
-  value:
-  (flow_node
-    (plain_scalar
-      (string_scalar)
-      @injection.content))
-  (#eq? @_hparams_jq "hparams_jq")
-  (#set! injection.language "jq"))
-
-(block_mapping_pair
-  key:
-  (flow_node
-    (plain_scalar
-      (string_scalar)
-      @_hparams_jq))
-  value:
-  (flow_node
-    [(double_quote_scalar) (single_quote_scalar)]
-    @injection.content)
-  (#eq? @_hparams_jq "hparams_jq")
+  [
+    (block_node (block_scalar) @injection.content)
+    (flow_node (plain_scalar (string_scalar) @injection.content))
+    (flow_node [(double_quote_scalar) (single_quote_scalar)] @injection.content)]
+  (#eq? @_key "hparams_jq")
   (#set! injection.language "jq"))

@@ -48,10 +48,7 @@
           package = pkgs.prek;
           excludes = [ "^\\.tack/(diffs|patches)/" ];
           hooks = {
-            treefmt = {
-              enable = true;
-              pass_filenames = false;
-            };
+            treefmt.enable = true;
             trim-trailing-whitespace.enable = true;
             end-of-file-fixer.enable = true;
             check-merge-conflicts.enable = true;

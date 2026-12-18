@@ -7,6 +7,12 @@
 }:
 let
   hostGroups = lib.groupBy (name: networkHosts.${name}.group) (builtins.attrNames networkHosts);
+  sharedSSH = {
+    ControlMaster = "auto";
+    ControlPath = "~/.ssh/master-%r@%h:%p.socket";
+    ServerAliveInterval = 30;
+    ServerAliveCountMax = 3;
+  };
 in
 {
   imports = [
@@ -24,33 +30,24 @@ in
     includes = [ "~/.ssh/config.local" ];
 
     settings = {
-      "${lib.concatStringsSep " " (hostGroups.ml ++ hostGroups.kits)}" = {
+      "${lib.concatStringsSep " " (hostGroups.ml ++ hostGroups.kits)}" = sharedSSH // {
         IdentityFile = "~/.ssh/id_ed25519";
         ForwardAgent = true;
         AddKeysToAgent = true;
         UseKeychain = true;
         AddressFamily = "inet";
         Compression = true;
-        ControlMaster = "auto";
-        ControlPath = "~/.ssh/master-%r@%h:%p.socket";
         ControlPersist = "30m";
-        ServerAliveInterval = 30;
-        ServerAliveCountMax = 3;
-        # RemoteForward = "9878 localhost:9878";
         StrictHostKeyChecking = "accept-new";
         LogLevel = "QUIET";
       };
 
-      "${lib.concatStringsSep " " (hostGroups.nas ++ hostGroups.routers)}" = {
+      "${lib.concatStringsSep " " (hostGroups.nas ++ hostGroups.routers)}" = sharedSSH // {
         User = "yaak";
         PreferredAuthentications = "password";
         PasswordAuthentication = true;
         PubkeyAuthentication = false;
-        ControlMaster = "auto";
-        ControlPath = "~/.ssh/master-%r@%h:%p.socket";
         ControlPersist = "24h";
-        ServerAliveInterval = 30;
-        ServerAliveCountMax = 3;
       };
 
       "github.com" = {

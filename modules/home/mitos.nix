@@ -11,10 +11,8 @@ let
     inherit (pkgs.mitos-unwrapped.src) url;
     sha256 = pkgs.mitos-unwrapped.src.outputHash;
   };
-  upstreamLanguages = lib.listToAttrs (
-    map (language: lib.nameValuePair language.name language)
-      (fromTOML (builtins.readFile "${mitosSrc}/languages.toml")).language
-  );
+  languages = (fromTOML (builtins.readFile "${mitosSrc}/languages.toml")).language;
+  upstreamLanguages = lib.genAttrs' languages (language: lib.nameValuePair language.name language);
 in
 {
   programs.mitos = {
