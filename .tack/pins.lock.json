@@ -174,9 +174,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "9a7d0a883d1da85d420eb58839fba7b857b213c7",
-    "narHash": "sha256-Ok2HCXOsiHl3UUceh8AZQFVYEk6N9x+XtvEjAAg00S4=",
-    "lastModified": 1797499250,
+    "rev": "ec24f2a6de37e3cefb6f186d2e7fed62376e01d0",
+    "narHash": "sha256-8NEhrU9XeZYhNfsnbfZ5djAUqGS66b8W/Cv6XLm0X70=",
+    "lastModified": 1797584685,
     "public": true
   },
   "nix-homebrew": {
@@ -210,13 +210,13 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
-    "narHash": "sha256-2VVwU8LVi3pCaTKz7EF8w75z/H5ATOS0bn8xeiRgv70=",
-    "lastModified": 1797314405,
+    "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+    "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+    "lastModified": 1797493581,
     "patched": {
-      "path": "/nix/store/rw98jcqkx2698wzxbnl5k97chphzl0zk-source",
-      "narHash": "sha256-ND7d8oazaAJ9GbWD36NKivHoEmXAge5mYwLcXXgdEqo=",
-      "lastModified": 1797314405,
+      "path": "/nix/store/58ldvcav4jmrm6kkdr5xcqlaa8vd2vsg-source",
+      "narHash": "sha256-IWSQ2/zKkGMk3UoclnANe1MToVmP7fIXyY75G/I47zY=",
+      "lastModified": 1797493581,
       "patches": [
         {
           "source": "https://github.com/NixOS/nixpkgs/pull/576743",
@@ -233,12 +233,12 @@
     "type": "github",
     "owner": "rerun-io",
     "repo": "rerun",
-    "rev": "237c470a67fa2a84e500913f8fa29a9fc9a25d58",
-    "narHash": "sha256-2NEHp8u8FV4NoKUS2q2+n2Spds3AtdvYZhnXCDTeEcQ=",
-    "lastModified": 1797498414,
+    "rev": "2a486f10f1e32e45552d574b8155edc4d6dc87c0",
+    "narHash": "sha256-1Qw0f3J/NZMuaWfG3RVWz+6Cx3q6tAzBe85eaeGeHRo=",
+    "lastModified": 1797587736,
     "archive": {
-      "hash": "sha256-fqNaxi0N9jn/Oku/l2JfdC7Aryn5eiC2UKAQPdyeFKw=",
-      "outHash": "sha256-r7ji6c429HD1UUpGKQ28Wdurzuiumv5XwXsnPA1e1uM="
+      "hash": "sha256-Z/kX8MwEeEzVysyKexGXHssdw1qYsbRTSJD/e6ClrLI=",
+      "outHash": "sha256-aBNPsTLP04SJMS73qcBlw1CICEX+KATnJOaQYvrL5yo="
     },
     "public": true
   },
