@@ -3,58 +3,16 @@
   config,
   lib,
   pkgs,
-  profile,
   inputs,
   ...
 }:
 let
-  # TODO: Remove the watcher, SSH jobs, and ../server.nix agent workaround once
-  # Rex forwards the Mac's SSH agent to remote sessions natively.
-  watcher = pkgs.runCommandCC "rex-agent-watch" { } ''
-    mkdir -p "$out/bin"
-    $CC -O2 -fobjc-arc -fblocks -framework AppKit \
-      ${./rex-agent-watch.m} -o "$out/bin/rex-agent-watch"
-  '';
-
-  agents = pkgs.linkFarm "rex-agent-jobs" (
-    lib.mapAttrsToList (hostname: _: {
-      name = "${hostname}.plist";
-      path = pkgs.writeText "rex-agent-${hostname}.plist" (
-        lib.generators.toPlist { escape = true; } {
-          Label = "org.nix-community.home.rex-agent.${hostname}";
-          ProgramArguments = [
-            "/usr/bin/ssh"
-            "-A"
-            "-n"
-            "-tt"
-            "-S"
-            "none"
-            "-o"
-            "BatchMode=yes"
-            "-o"
-            "ClearAllForwardings=yes"
-            "-o"
-            "ConnectTimeout=10"
-            "-o"
-            "ServerAliveInterval=30"
-            "-o"
-            "ServerAliveCountMax=3"
-            "-o"
-            "LogLevel=ERROR"
-            "-l"
-            profile.username
-            hostname
-            "/home/${profile.username}/.local/libexec/rex-forward-agent"
-          ];
-          RunAtLoad = true;
-          KeepAlive = true;
-          ThrottleInterval = 30;
-          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/rex-agent-${hostname}.log";
-          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/rex-agent-${hostname}.log";
-        }
-      );
-    }) deployHosts
-  );
+  cli = lib.getExe inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  script = ./rex-agent-watch.lua;
+  servers = lib.mapAttrs (host: _: "https://rex-${host}.tail50f327.ts.net") deployHosts;
+  endpoints = servers // {
+    delta-devcar-v2 = "http://delta-devcar-v2:7297";
+  };
 in
 {
   imports = [ inputs.rex.homeManagerModules.default ];
@@ -63,18 +21,9 @@ in
     enable = true;
     package = null;
     config = lib.concatLines (
-      lib.mapAttrsToList (hostname: _: ''
-        rex.host ${
-          lib.generators.toLua { } {
-            label = hostname;
-            endpoint =
-              if hostname == "delta-devcar-v2" then
-                "http://${hostname}:7297"
-              else
-                "https://rex-${hostname}.tail50f327.ts.net";
-          }
-        }
-      '') deployHosts
+      lib.mapAttrsToList (
+        label: endpoint: "rex.host ${lib.generators.toLua { } { inherit label endpoint; }}"
+      ) endpoints
     );
   };
 
@@ -82,10 +31,14 @@ in
     enable = true;
     config = {
       ProgramArguments = [
-        "${watcher}/bin/rex-agent-watch"
-        "${agents}"
+        cli
+        "--autostart=false"
+        "do"
+        "--all"
+        "${script}"
+        "--args"
+        (builtins.toJSON { inherit cli script servers; })
       ];
-      RunAtLoad = true;
       KeepAlive = true;
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/rex-agent-watch.log";
     };
