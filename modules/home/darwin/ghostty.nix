@@ -4,7 +4,7 @@
       $env.config.hooks.pre_prompt?
       | default []
       | prepend {||
-          if $env.GHOSTTY_RESOURCES_DIR? != null and (ps | where pid == $nu.pid | get ppid.0) == 1 {
+          if $env.GHOSTTY_RESOURCES_DIR? != null and (^/bin/ps -p $nu.pid -o ppid= | str trim) == "1" {
             exit
           }
         }
