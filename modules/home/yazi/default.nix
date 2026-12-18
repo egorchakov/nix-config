@@ -1,6 +1,7 @@
 {
   deployHosts,
   hostname,
+  inputs,
   lib,
   pkgs,
   profile,
@@ -15,16 +16,16 @@ let
     ];
   preferZerotier =
     deployHosts ? ${hostname}.address.zerotier && !(deployHosts ? ${hostname}.address.warp);
-  duckdbRules =
-    map
-      (url: {
-        inherit url;
-        run = "duckdb";
-      })
-      [
-        "*.csv"
-        "*.parquet"
-      ];
+  preloaders = [
+    {
+      url = "*.{csv,parquet}";
+      run = "duckdb";
+    }
+    {
+      url = "*.{md,markdown}";
+      run = "mdv-previewer";
+    }
+  ];
 in
 {
   programs.yazi = lib.mkMerge [
@@ -41,6 +42,7 @@ in
         port = 22;
       }) deployHosts;
       plugins = {
+        inherit (inputs) mdv-previewer;
         inherit (pkgs.yaziPlugins)
           full-border
           starship
@@ -53,6 +55,7 @@ in
       extraPackages = with pkgs; [
         ouch
         duckdb
+        inputs.mdv.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
       theme =
         let
@@ -70,9 +73,9 @@ in
         };
 
       settings.plugin = {
-        prepend_preloaders = duckdbRules;
+        prepend_preloaders = preloaders;
         prepend_previewers =
-          duckdbRules
+          preloaders
           ++
             map
               (type: {

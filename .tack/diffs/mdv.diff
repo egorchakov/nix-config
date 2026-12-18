@@ -1,0 +1,11 @@
+diff --git a/flake.nix b/flake.nix
+--- a/flake.nix
++++ b/flake.nix
+@@ -10,6 +10,7 @@
+       systems = [
+         "x86_64-linux"
+         "aarch64-linux"
++        "aarch64-darwin"
+       ];
+       forAllSystems = nixpkgs.lib.genAttrs systems;
+       cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);

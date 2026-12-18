@@ -60,6 +60,16 @@ url = "github:numtide/llm-agents.nix"
 follows.flake-parts = "flake-parts"
 follows.treefmt-nix = "treefmt-nix"
 
+[inputs.mdv]
+url = "github:WhoSowSee/mdv"
+tag = "v{version}"
+follows.nixpkgs = "nixpkgs"
+patches = ["patches/mdv/darwin.patch"]
+
+[inputs.mdv-previewer]
+url = "github:WhoSowSee/mdv-previewer.yazi"
+type = "fetch"
+
 [inputs.nix-homebrew]
 url = "github:zhaofengli/nix-homebrew"
 

@@ -1,0 +1,8 @@
+--- a/flake.nix
++++ b/flake.nix
+@@ -10,4 +10,5 @@
+       systems = [
+         "x86_64-linux"
+         "aarch64-linux"
++        "aarch64-darwin"
+       ];

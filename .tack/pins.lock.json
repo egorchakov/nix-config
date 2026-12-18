@@ -14,6 +14,8 @@
     "iets": "github:numtide/iets",
     "inshellah": "github:manic-systems/inshellah",
     "llm-agents": "github:numtide/llm-agents.nix",
+    "mdv": "github:WhoSowSee/mdv",
+    "mdv-previewer": "github:WhoSowSee/mdv-previewer.yazi",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "nix-index-database": "github:nix-community/nix-index-database",
     "nixos-hardware": "github:NixOS/nixos-hardware",
@@ -177,6 +179,42 @@
     "rev": "ec24f2a6de37e3cefb6f186d2e7fed62376e01d0",
     "narHash": "sha256-8NEhrU9XeZYhNfsnbfZ5djAUqGS66b8W/Cv6XLm0X70=",
     "lastModified": 1797584685,
+    "public": true
+  },
+  "mdv": {
+    "type": "github",
+    "owner": "WhoSowSee",
+    "repo": "mdv",
+    "rev": "b107a1638b4dd6500473fa6c2a49529375cc3473",
+    "narHash": "sha256-wBySaxHIxiQQ3gkOie6PvFsPmBQkHAURRUwb+TCZwqo=",
+    "lastModified": 1793842027,
+    "patched": {
+      "path": "/nix/store/ndchzrz2vxnjvbk1l3wkr8ypykifz5vm-source",
+      "narHash": "sha256-Jl2SPTcc3zDeLku66M2k1v4KFsYwpblm8pvCim3qxOo=",
+      "lastModified": 1793842027,
+      "patches": [
+        {
+          "source": "patches/mdv/darwin.patch",
+          "file": "patches/mdv/darwin.patch",
+          "sha256": "830693898071dd8dc35a6fc8680d495c8c8c201a699bf3d0dfb8a9defe0217d6"
+        }
+      ],
+      "diff": "59979fcc7a0e7eddef4150b2574839c4f7e4c1afc4ddb47072d8101124cb2029"
+    },
+    "tag": "v6.1.1",
+    "version": "6.1.1"
+  },
+  "mdv-previewer": {
+    "type": "github",
+    "owner": "WhoSowSee",
+    "repo": "mdv-previewer.yazi",
+    "rev": "47fae52ba3aedb624ea2e6bbb46dec39c313024d",
+    "narHash": "sha256-RmLpemr+b2Y+QGkjdbVoD+IedFQWv1uZpdZezppyUVg=",
+    "lastModified": 1795098062,
+    "archive": {
+      "hash": "sha256-QCiznU7ItyNpfV7OBpnrzEO3NQAMy/EBnOytivVe9jk=",
+      "outHash": "sha256-OcR7OjEyYMIXMBBHzuMqfpexSkxpbkkLVTNgW6b1Hc0="
+    },
     "public": true
   },
   "nix-homebrew": {
