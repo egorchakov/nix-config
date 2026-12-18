@@ -22,8 +22,8 @@
       };
 
       hosts = import ./hosts/inventory.nix;
-
       networkHosts = lib.filterAttrs (_: host: host ? address) hosts;
+      deployHosts = lib.filterAttrs (_: host: host ? system) networkHosts;
 
       systems = [
         "x86_64-linux"
@@ -41,47 +41,35 @@
           ;
       };
 
-      mkPkgs =
+      pkgsFor = lib.genAttrs systems (
         system:
         import nixpkgs {
           inherit system;
           config.allowUnfree = true;
-        };
-
-      pkgsFor = lib.genAttrs systems mkPkgs;
-
-      deployHosts = lib.filterAttrs (_: host: host ? address && host ? system) hosts;
-
-      deploySystems = lib.unique (lib.mapAttrsToList (_: host: host.system) deployHosts);
-
-      deployPkgsFor = lib.genAttrs deploySystems (
-        system:
-        let
-          pkgs = pkgsFor.${system};
-        in
-        import nixpkgs {
-          inherit system;
-          config.allowUnfree = true;
-          overlays = [
-            inputs.deploy-rs.overlays.default
-            (_: prev: {
-              deploy-rs = {
-                inherit (pkgs) deploy-rs;
-                lib = prev.deploy-rs.lib;
-              };
-            })
-          ];
         }
       );
 
+      deployPkgsFor = lib.mapAttrs (
+        _: pkgs:
+        pkgs.appendOverlays [
+          inputs.deploy-rs.overlays.default
+          (_: prev: {
+            deploy-rs = {
+              inherit (pkgs) deploy-rs;
+              inherit (prev.deploy-rs) lib;
+            };
+          })
+        ]
+      ) pkgsFor;
+
       mkHome =
-        { hostname, modules }:
+        hostname: module:
         inputs.home-manager.lib.homeManagerConfiguration {
           pkgs = pkgsFor.${hosts.${hostname}.system};
           extraSpecialArgs = specialArgs // {
             inherit hostname;
           };
-          inherit modules;
+          modules = [ module ];
         };
 
     in
@@ -91,7 +79,7 @@
       imports = [ ./modules/tooling.nix ];
 
       flake = {
-        nixosConfigurations.t480s = inputs.nixpkgs.lib.nixosSystem {
+        nixosConfigurations.t480s = lib.nixosSystem {
           inherit (hosts.t480s) system;
           inherit specialArgs;
           modules = [ ./hosts/t480s ];
@@ -104,23 +92,10 @@
         };
 
         homeConfigurations = {
-          "${profile.username}@mbp" = mkHome {
-            hostname = "mbp";
-            modules = [ ./hosts/mbp/home.nix ];
-          };
-
-          "${profile.username}@t480s" = mkHome {
-            hostname = "t480s";
-            modules = [ ./hosts/t480s/home.nix ];
-          };
+          "${profile.username}@mbp" = mkHome "mbp" ./hosts/mbp/home.nix;
+          "${profile.username}@t480s" = mkHome "t480s" ./hosts/t480s/home.nix;
         }
-        // lib.mapAttrs (
-          hostname: _:
-          mkHome {
-            inherit hostname;
-            modules = [ ./modules/home/server.nix ];
-          }
-        ) deployHosts;
+        // lib.mapAttrs (name: _: mkHome name ./modules/home/server.nix) deployHosts;
 
         deploy.nodes = lib.mapAttrs (hostname: { system, group, ... }: {
           inherit hostname;

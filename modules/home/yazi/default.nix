@@ -15,6 +15,16 @@ let
     ];
   preferZerotier =
     deployHosts ? ${hostname}.address.zerotier && !(deployHosts ? ${hostname}.address.warp);
+  duckdbRules =
+    map
+      (url: {
+        inherit url;
+        run = "duckdb";
+      })
+      [
+        "*.csv"
+        "*.parquet"
+      ];
 in
 {
   programs.yazi = lib.mkMerge [
@@ -57,79 +67,55 @@ in
             sep_inner = padding;
             sep_outer = padding;
           };
-
         };
 
-      settings = {
-        plugin = {
-          prepend_previewers =
+      settings.plugin = {
+        prepend_preloaders = duckdbRules;
+        prepend_previewers =
+          duckdbRules
+          ++
             map
-              (url: {
-                inherit url;
-                run = "duckdb";
+              (type: {
+                run = "ouch";
+                mime = "application/${type}";
               })
               [
-                "*.csv"
-                "*.parquet"
-              ]
-            ++
-              map
-                (type: {
-                  run = "ouch";
-                  mime = "application/${type}";
-                })
-                [
-                  "*zip"
-                  "x-tar"
-                  "x-bzip2"
-                  "x-7z-compressed"
-                  "x-rar"
-                  "x-xz"
-                  "xz"
-                ];
-          prepend_preloaders =
-            map
-              (url: {
-                inherit url;
-                run = "duckdb";
-              })
-              [
-                "*.csv"
-                "*.parquet"
+                "*zip"
+                "x-tar"
+                "x-bzip2"
+                "x-7z-compressed"
+                "x-rar"
+                "x-xz"
+                "xz"
               ];
-        };
       };
-      keymap = {
-        mgr = {
-          prepend_keymap = [
-            {
-              on = "d";
-              run = "remove --permanently";
-            }
-            {
-              on = "R";
-              run = "plugin rsync -- --remember";
-              desc = "rsync";
-            }
-            {
-              on = [
-                "g"
-                "o"
-              ];
-              run = "plugin duckdb -open";
-              desc = "open with duckdb";
-            }
-            {
-              on = [
-                "g"
-                "u"
-              ];
-              run = "plugin duckdb -ui";
-              desc = "open with duckdb ui";
-            }
+      keymap.mgr.prepend_keymap = [
+        {
+          on = "d";
+          run = "remove --permanently";
+        }
+        {
+          on = "R";
+          run = "plugin rsync -- --remember";
+          desc = "rsync";
+        }
+        {
+          on = [
+            "g"
+            "o"
           ];
-        };
-      };
+          run = "plugin duckdb -open";
+          desc = "open with duckdb";
+        }
+        {
+          on = [
+            "g"
+            "u"
+          ];
+          run = "plugin duckdb -ui";
+          desc = "open with duckdb ui";
+        }
+      ];
       initLua = ''
         dofile("${./init.lua}")(${lib.generators.toLua { } (builtins.attrNames deployHosts)})
       '';
