@@ -49,9 +49,9 @@
     "type": "git",
     "url": "https://codeberg.org/wvhulle/bootvine",
     "ref": "HEAD",
-    "rev": "30ba5be2463375023d332dd284a37e05d5b2b113",
-    "narHash": "sha256-JKDqKtyzf3o9dSrBEPJ89GvzD9Ie4s2DB9eQtT6D1cc=",
-    "lastModified": 1797426583
+    "rev": "02ab052d81fac3f55aad471259899e597ad0c3d2",
+    "narHash": "sha256-3htusxP7NLK4/PxaxOWNyE90zRZdsrCn8fANHHQUiy0=",
+    "lastModified": 1797711753
   },
   "copper-rs-skills": {
     "type": "github",
@@ -70,9 +70,9 @@
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "6243c96409db44b509eb82bd0fefb04944c30bea",
-    "narHash": "sha256-HVb6hf9ZKZqFM4t+FsRSGw7o5kDUiDBu3b0m8f62pRc=",
-    "lastModified": 1797468427,
+    "rev": "1396a335e0dc37fe89054a3ebb8dca21361af30d",
+    "narHash": "sha256-zSyRea/mnNy15YCqh1lnbk+9x14NIbIjcvKBaXjFzQk=",
+    "lastModified": 1797704897,
     "public": true
   },
   "deploy-rs": {
@@ -121,13 +121,13 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
-    "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
-    "lastModified": 1797414674,
+    "rev": "3c830b3ed879d0919da958ec9f3e30ab54e736bc",
+    "narHash": "sha256-vsrt3LMW0FZYh1oYJD2IWq3IHsS3ec9Js1DhaBrWd3U=",
+    "lastModified": 1797701612,
     "patched": {
-      "path": "/nix/store/8r66km30k6az6yljf8jshm3i7k3qzwxb-source",
-      "narHash": "sha256-fM/llxDrwNin3gJCDsetS9CIdphGnjJ6/86/TOyfkjs=",
-      "lastModified": 1797414674,
+      "path": "/nix/store/a8ikhibkkjrkcrki076823w99hjsi4y2-source",
+      "narHash": "sha256-V8Sf3tKJzM7kR2g/NmsGxlWZHqHCL27rJnKEysDunPU=",
+      "lastModified": 1797701612,
       "patches": [
         {
           "source": "https://github.com/nix-community/home-manager/pull/10117",
@@ -176,9 +176,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "ec24f2a6de37e3cefb6f186d2e7fed62376e01d0",
-    "narHash": "sha256-8NEhrU9XeZYhNfsnbfZ5djAUqGS66b8W/Cv6XLm0X70=",
-    "lastModified": 1797584685,
+    "rev": "cd3eb9f6f12ef3758857e8fecf913026de7e565d",
+    "narHash": "sha256-w8fE36946rPKusFi9hRjco/hwNyucChiQEDy2mLZ27o=",
+    "lastModified": 1797714415,
     "public": true
   },
   "mdv": {
@@ -271,12 +271,12 @@
     "type": "github",
     "owner": "rerun-io",
     "repo": "rerun",
-    "rev": "2a486f10f1e32e45552d574b8155edc4d6dc87c0",
-    "narHash": "sha256-1Qw0f3J/NZMuaWfG3RVWz+6Cx3q6tAzBe85eaeGeHRo=",
-    "lastModified": 1797587736,
+    "rev": "7cfad537c2ed136dfacfdc9ea86819a4589d95fb",
+    "narHash": "sha256-pB6jwwkOiHHjMFtVW9cWupKX8ZuCTx9v56jA/wm/16Y=",
+    "lastModified": 1797632295,
     "archive": {
-      "hash": "sha256-Z/kX8MwEeEzVysyKexGXHssdw1qYsbRTSJD/e6ClrLI=",
-      "outHash": "sha256-aBNPsTLP04SJMS73qcBlw1CICEX+KATnJOaQYvrL5yo="
+      "hash": "sha256-xO6OJsIDTLeC4f5G9mDibfst1ggq4bDK/JjATN87Mic=",
+      "outHash": "sha256-z8orP82baDHNYVUpKEZBix17zSTdw7MB9HXH4DqY8HA="
     },
     "public": true
   },
