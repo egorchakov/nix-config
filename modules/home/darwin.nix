@@ -23,7 +23,6 @@ in
     packages = with pkgs; [
       whatsapp-for-mac
       google-chrome
-      chatgpt
       slack
       signal-desktop
       discord
