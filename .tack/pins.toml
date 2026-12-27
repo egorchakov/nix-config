@@ -6,6 +6,11 @@ follows.nixpkgs = "nixpkgs"
 url = "github:Kyure-A/agent-skills-nix"
 follows.nixpkgs = "nixpkgs"
 
+[inputs.base16]
+url = "github:SenchoPens/base16.nix"
+follows.nixpkgs = "nixpkgs"
+patches = ["https://github.com/SenchoPens/base16.nix/pull/28"]
+
 [inputs.bootvine]
 url = "git+https://codeberg.org/wvhulle/bootvine"
 follows.nixpkgs = "nixpkgs"
@@ -83,7 +88,7 @@ follows.nixpkgs = "nixpkgs"
 
 [inputs.nixpkgs]
 url = "github:nixos/nixpkgs/nixpkgs-unstable"
-patches = ["https://github.com/NixOS/nixpkgs/pull/576743"]
+patches = ["https://github.com/NixOS/nixpkgs/pull/576743", "https://github.com/NixOS/nixpkgs/pull/607607"]
 
 [inputs.rerun-skills]
 url = "github:rerun-io/rerun"
@@ -103,6 +108,7 @@ follows.nixpkgs = "nixpkgs"
 
 [inputs.stylix]
 url = "github:nix-community/stylix"
+follows.base16 = "base16"
 follows.flake-parts = "flake-parts"
 follows.nixpkgs = "nixpkgs"
 follows.systems = "llm-agents/systems"

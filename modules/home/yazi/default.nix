@@ -126,14 +126,11 @@ in
     (lib.mkIf enableOnnxPreviews {
       plugins.piper = pkgs.yaziPlugins.piper;
       extraPackages = [
-        (pkgs.python314.withPackages (
-          ps:
-          [
-            ps.polygraphy
-            ps.colored
-          ]
-          ++ ps.polygraphy.optional-dependencies.onnx
-        ))
+        (pkgs.python314.withPackages (ps: [
+          ps.polygraphy
+          ps.colored
+          ps.onnx
+        ]))
       ];
       settings.plugin.prepend_previewers = lib.mkBefore [
         {

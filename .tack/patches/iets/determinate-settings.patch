@@ -1,6 +1,6 @@
---- a/src/config.rs
-+++ b/src/config.rs
-@@ -442,5 +442,5 @@
+--- a/crates/core/src/config.rs
++++ b/crates/core/src/config.rs
+@@ -485,5 +485,5 @@
      fn note_ignored(&self) {
          for (name, value) in &self.settings {
 -            if !is_known(name) {

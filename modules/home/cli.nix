@@ -12,6 +12,15 @@ let
 in
 {
   imports = [ inputs.nix-index-database.homeModules.default ];
+
+  nix = {
+    package = determinateNix;
+    settings.experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+  };
+
   home = {
     packages = with pkgs; [
       tig
