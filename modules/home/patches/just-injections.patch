@@ -1,6 +1,6 @@
 --- a/injections.scm
 +++ b/injections.scm
-@@ -22,11 +22,33 @@
+@@ -21,11 +21,33 @@
  ; Default recipe lines to be bash, but exclude interpolation nodes
  ; This prevents bash's rainbow brackets from interfering with just's {{ }} markers
  ; Use injection.combined to combine all recipe lines so bash can parse multi-line constructs
@@ -39,8 +39,8 @@
 
  (external_command
    (content) @injection.content
-@@ -55,36 +77,34 @@
-   (setting "shell" ":=" "[" . (string) @_langstr
+@@ -58,18 +80,23 @@
+     (string) @_langstr
      (#match? @_langstr ".*(powershell|pwsh|cmd).*")
      (#set! injection.language "powershell"))
 -  [
@@ -49,7 +49,6 @@
 -        !shebang
 -        (recipe_line) @injection.content
 -        (#set! injection.combined)))
--
 -    (assignment
 -      (expression
 -        (value
@@ -75,7 +74,11 @@
 +          @injection.content)))))
 
  (file
-   (setting "shell" ":=" "[" . (string) @injection.language
+   (setting
+@@ -78,19 +105,14 @@
+     "["
+     .
+     (string) @injection.language
 -    (#not-match? @injection.language ".*(powershell|pwsh|cmd).*"))
 -  [
 -    (recipe
@@ -83,7 +86,6 @@
 -        !shebang
 -        (recipe_line) @injection.content
 -        (#set! injection.combined)))
--
 -    (assignment
 -      (expression
 -        (value
@@ -100,8 +102,8 @@
 +          @injection.content)))))
 
  ; ================ Recipe language specified - Helix only ================
-
-@@ -93,3 +113,413 @@
+ ; Set highlighting for recipes that specify a language using builtin shebang matching
+@@ -98,3 +120,413 @@
    (shebang_line) @injection.shebang
    (recipe_line) @injection.content
    (#set! injection.combined))

@@ -1,8 +1,8 @@
 diff --git a/pkgs/by-name/he/helix/update.sh b/pkgs/by-name/he/helix/update.sh
-index e1b67381d08fe1..e257a812b85b13 100755
+index e1b67381d08fe1..028de8817eac04 100755
 --- a/pkgs/by-name/he/helix/update.sh
 +++ b/pkgs/by-name/he/helix/update.sh
-@@ -17,6 +17,11 @@ case "$PACKAGE" in
+@@ -17,6 +17,13 @@ case "$PACKAGE" in
      SOURCE_ATTR="steelix.unwrapped.src.outPath"
      GRAMMARS_JSON="pkgs/by-name/st/steelix/grammars.json"
      ;;
@@ -10,16 +10,46 @@ index e1b67381d08fe1..e257a812b85b13 100755
 +    nix-update mitos-unwrapped
 +    SOURCE_ATTR="mitos-unwrapped.src.outPath"
 +    GRAMMARS_JSON="pkgs/by-name/mi/mitos/grammars.json"
++    # sudoers' repo uses SHA-256 commits, which nurl can't fetch
++    EXCLUDE_GRAMMARS="sudoers"
 +    ;;
    *)
      exit 1
      ;;
+@@ -25,9 +32,26 @@ esac
+ echo "Fetching updated $PACKAGE source..."
+ HELIX_SRC=$(nix-instantiate --eval -A "$SOURCE_ATTR" --raw)
+ 
++LANGUAGES_TOML="$HELIX_SRC/languages.toml"
++if [ -n "${EXCLUDE_GRAMMARS:-}" ]; then
++  LANGUAGES_TOML=$(mktemp --suffix=.toml)
++  # keep only the [[grammar]] entries the generator reads, minus excluded ones
++  python3 - "$HELIX_SRC/languages.toml" $EXCLUDE_GRAMMARS > "$LANGUAGES_TOML" <<'EOF'
++import json, sys, tomllib
++src, *excluded = sys.argv[1:]
++with open(src, "rb") as f:
++    grammars = tomllib.load(f).get("grammar", [])
++for g in grammars:
++    if g["name"] in excluded or "source" not in g:
++        continue
++    source = ", ".join(f"{k} = {json.dumps(v)}" for k, v in g["source"].items())
++    print(f'[[grammar]]\nname = {json.dumps(g["name"])}\nsource = {{ {source} }}\n')
++EOF
++fi
++
+ echo "Generating grammars.json..."
+ "$SCRIPT_DIR/generate_grammars.py" \
+-  "$HELIX_SRC/languages.toml" \
++  "$LANGUAGES_TOML" \
+   -o "$GRAMMARS_JSON"
+ 
+ if [ $? -ne 0 ]; then
 diff --git a/pkgs/by-name/mi/mitos-unwrapped/package.nix b/pkgs/by-name/mi/mitos-unwrapped/package.nix
 new file mode 100644
-index 00000000000000..524500617edd19
+index 00000000000000..007c594df7d546
 --- /dev/null
 +++ b/pkgs/by-name/mi/mitos-unwrapped/package.nix
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,89 @@
 +{
 +  lib,
 +  rustPlatform,
@@ -35,7 +65,7 @@ index 00000000000000..524500617edd19
 +
 +rustPlatform.buildRustPackage (finalAttrs: {
 +  pname = "mitos-unwrapped";
-+  version = "0.3.0";
++  version = "0.4.0";
 +
 +  __structuredAttrs = true;
 +  strictDeps = true;
@@ -44,10 +74,10 @@ index 00000000000000..524500617edd19
 +    owner = "mitos-editor";
 +    repo = "mitos";
 +    tag = "v${finalAttrs.version}";
-+    hash = "sha256-y4U1ctWcIDrqzS3l7+vVDhI9v43vfFJmuDMcBjJaVxQ=";
++    hash = "sha256-CELZL9dEBaVV1/UKiHG6ZQTIXRnooIIOC6X4vMu5y5I=";
 +  };
 +
-+  cargoHash = "sha256-wy7K7q+kiMBJlQu7oM61MEms+xI+w/Ef3g6G/iCfl+Q=";
++  cargoHash = "sha256-GCUg2ZAnSnO9gY/zv8AjlrF+U7+FaYZul5LJnA8HHj4=";
 +
 +  nativeBuildInputs = [
 +    installShellFiles
@@ -82,6 +112,8 @@ index 00000000000000..524500617edd19
 +  env = {
 +    # don't fetch grammars in build.rs
 +    MITOS_DISABLE_AUTO_GRAMMAR_BUILD = "1";
++    # adds a `#:schema` line pointing at this release's JSON schemas
++    MITOS_SCHEMA_RELEASE_TAG = finalAttrs.src.tag;
 +    # copy only runtime/ to keep the source out of the closure
 +    MITOS_DEFAULT_RUNTIME = runCommand "mitos-default-runtime" { } ''
 +      cp -r --no-preserve=mode ${finalAttrs.src}/runtime $out
@@ -109,10 +141,10 @@ index 00000000000000..524500617edd19
 +})
 diff --git a/pkgs/by-name/mi/mitos/grammars.json b/pkgs/by-name/mi/mitos/grammars.json
 new file mode 100644
-index 00000000000000..8e9c0be0dfbc75
+index 00000000000000..da5671454c1167
 --- /dev/null
 +++ b/pkgs/by-name/mi/mitos/grammars.json
-@@ -0,0 +1,3684 @@
+@@ -0,0 +1,3708 @@
 +{
 +  "rust": {
 +    "nurl": {
@@ -201,10 +233,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "elixir": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-r+B0y2OmvKz2nKIXHNmaAPlwaoOM7bJPGIFBTfhThRE=",
++        "hash": "sha256-IXE6vqJA+1fz4JuasEefUDXlGzW9hOC5Rl6sq7k70uk=",
 +        "owner": "elixir-lang",
 +        "repo": "tree-sitter-elixir",
-+        "rev": "cb32ccbe17c67037b09e31bf9beb22cdae6ed8e9"
++        "rev": "2dbaf8faffd060ae5adf5d7bddcdcd66597b7093"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -213,10 +245,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "fennel": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-c8PbRObVPxWbU/B1D6M3FARfL2h+jX3809FjqmunY7A=",
++        "hash": "sha256-X7eolBziaVf0BOeD4lE5wIWTc+/trJ+RcjaFrWfHuJg=",
 +        "owner": "alexmozaidze",
 +        "repo": "tree-sitter-fennel",
-+        "rev": "8c0d338cdb95285eb5d59a70b513ddaae374786c"
++        "rev": "7221fb4f80dd74669e009c2094d6e03ab8c69836"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -249,10 +281,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "mojo": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-97O2A43/hEf2AR+p+LJP9TgTxsTJ18RJDFkHXN6UraQ=",
++        "hash": "sha256-tfxr5UFfyNHIA2FJeNvwb/yXMyDYGAuwzAiEFkwjURA=",
 +        "owner": "lsh",
 +        "repo": "tree-sitter-mojo",
-+        "rev": "25d997674f83f082a0e39e67396e8a72a5388115"
++        "rev": "aae8c9cd4f5875ffbd3804fd4bf7dc7bcff55eaa"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -321,10 +353,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "crystal": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-xmQrplDxoJ8GhcTyCOuEGn4wwMM3/9M6tyM1dgRGARU=",
++        "hash": "sha256-8Y+SEmuIn67YYwYGfTckIxRjZ+6CJGGGXSLf4ZXEaHc=",
 +        "owner": "crystal-lang-tools",
 +        "repo": "tree-sitter-crystal",
-+        "rev": "50ca9e6fcfb16a2cbcad59203cfd8ad650e25c49"
++        "rev": "ba72bf8fcab6ab4e7fdc4e169eee50a8ce549dfe"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -333,10 +365,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "c-sharp": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-vjzXIrBEKlBOiIMh59rQDVygMW7WGwNUNYKG3Z8Bw+c=",
++        "hash": "sha256-FXYaSrg1Swq9CPyB1E6JDcbZ7to5w+unrtseQhBafXs=",
 +        "owner": "tree-sitter",
 +        "repo": "tree-sitter-c-sharp",
-+        "rev": "e3971fcb53bf5573a7e0d4ff6db46d2a77a4bf71"
++        "rev": "518386407102cbc9413dd232cc8032dc59746d66"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -345,10 +377,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "c3": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-qQgAMK2BmE2w1MgzJvLqJq0C22yEGWEF3E9D+kl60xU=",
++        "hash": "sha256-D9D50wc51uw1/fQAL7WTyS1lDQqGDMWXT4Lru3O68Y4=",
 +        "owner": "c3lang",
 +        "repo": "tree-sitter-c3",
-+        "rev": "3d673a303116418866490ca2cb74551bd13f53d6"
++        "rev": "c2545c2817e5c43a2caf1a7c455ce86737eb3959"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -426,6 +458,18 @@ index 00000000000000..8e9c0be0dfbc75
 +    },
 +    "subpath": null
 +  },
++  "gosum": {
++    "nurl": {
++      "args": {
++        "hash": "sha256-9tPFT0ad68YVmz/R6ia1bQE5AQRBX9ZoPW4inCZIBo4=",
++        "owner": "tree-sitter-grammars",
++        "repo": "tree-sitter-go-sum",
++        "rev": "27816eb6b7315746ae9fcf711e4e1396dc1cf237"
++      },
++      "fetcher": "fetchFromGitHub"
++    },
++    "subpath": null
++  },
 +  "go-format-string": {
 +    "nurl": {
 +      "args": {
@@ -466,10 +510,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "typespec": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-N+clb40CgGzjyvC9b/qMhbSUZ6VsLJzK7N1k5iq2seY=",
++        "hash": "sha256-cB8zY86W3gal7pnobjieqs4InKAh9uWTHydoq+BFmRc=",
 +        "owner": "happenslol",
 +        "repo": "tree-sitter-typespec",
-+        "rev": "395bef1e1eb4dd18365401642beb534e8a244056"
++        "rev": "6775617c3b7b2fe1bdcd39a14ba7de6c94bb4348"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -562,10 +606,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "nickel": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-882e4ot/nEaRZ+YvVxn8IIfVlhmD44AnWgEhp5xfN6U=",
++        "hash": "sha256-dZRoGorgqohPI3QMd6q6zK3Yn8Q2MruxLUJlRSoV4SA=",
 +        "owner": "nickel-lang",
 +        "repo": "tree-sitter-nickel",
-+        "rev": "fd65591d3c7812b0e3e733506f3f08a354a38ea6"
++        "rev": "993603d47173b0b6098f92a4d6a89505f719fec2"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -694,10 +738,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "lean": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-P7UItFKk+tlp+pLRdzC6F3HOb3QXxL48dV0ioMO5teU=",
++        "hash": "sha256-A0TfvO3C6X/9iqrONhIEFC2UFbDMKwlf4GQWNvHvdXs=",
 +        "owner": "Julian",
 +        "repo": "tree-sitter-lean",
-+        "rev": "fefc2eff9a83eeb72cda44646709e40e33e09175"
++        "rev": "eb87b4b1387e7962652075f5d1506119a8dfdea4"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -742,10 +786,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "smali": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-S0U6Xuntz16DrpYwSqMQu8Cu7UuD/JufHUxIHv826yw=",
++        "hash": "sha256-/xHyhOxAmsRaUe1VSOsmPmEgthE3JJQe9lev+XM88S8=",
 +        "owner": "tree-sitter-grammars",
 +        "repo": "tree-sitter-smali",
-+        "rev": "fdfa6a1febc43c7467aa7e937b87b607956f2346"
++        "rev": "cdf4fd71a6e24cc1da5b1061420f2489fc9e8ff3"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -960,10 +1004,10 @@ index 00000000000000..8e9c0be0dfbc75
 +    "nurl": {
 +      "args": {
 +        "domain": "codeberg.org",
-+        "hash": "sha256-IbCIPcELUS9dQKfdpzkxlvbhj460fEU/xqoXU4O7K5s=",
++        "hash": "sha256-DOJqYH7MmLH3txDcuvqk6MwFFbQnWvkox6wEsmy5GRo=",
 +        "owner": "foxy",
 +        "repo": "tree-sitter-prolog",
-+        "rev": "c9362273bdec6d3c247ba8628d5a4168ea575051"
++        "rev": "ce724f23f294f6790d80c3ff513fb07de7ed6ab9"
 +      },
 +      "fetcher": "fetchFromGitea"
 +    },
@@ -1213,10 +1257,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "scala": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-qsge3vvZ3zw5/IMtI5kC7mg1J7mtd4mlRnr+1PX3Rqw=",
++        "hash": "sha256-Jt/j7ym0J1gjwLIXvP21cLOKrvgyVeTwTREaGR/+8i8=",
 +        "owner": "tree-sitter",
 +        "repo": "tree-sitter-scala",
-+        "rev": "0ffd19a382217047ff3bd9aa3b09cc26e1ed9ce0"
++        "rev": "f1a92e8da826ef8125bc20bd89cecd284d467195"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -1462,6 +1506,18 @@ index 00000000000000..8e9c0be0dfbc75
 +    },
 +    "subpath": null
 +  },
++  "roc": {
++    "nurl": {
++      "args": {
++        "hash": "sha256-QKH2vCKsMoJ389sPXB6afrV+h6izqmYstRAFpzlWVR4=",
++        "owner": "faldor20",
++        "repo": "tree-sitter-roc",
++        "rev": "dbff3e8d78c7c2defd727188466fc91d4ee61ca8"
++      },
++      "fetcher": "fetchFromGitHub"
++    },
++    "subpath": null
++  },
 +  "r": {
 +    "nurl": {
 +      "args": {
@@ -1561,10 +1617,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "nu": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-8y38dV2NbfCgkBY+CVGUFrKLYlhvg7aSIkI8FkbbbG0=",
++        "hash": "sha256-2IU+uG6ES0o1z1GoJpQXq8iXhnzKQWZpjWvoWcDN210=",
 +        "owner": "nushell",
 +        "repo": "tree-sitter-nu",
-+        "rev": "0c3f6dfbc30d7713dcbb15b10954f2dee86ef63c"
++        "rev": "99817023fe9be1c56d1723112b757a9aa6217f3c"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -1645,10 +1701,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "meson": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-UJREw7mQqJTKcD2owKJ4GZkkch/KGTIy9/+Fdl3W3ik=",
++        "hash": "sha256-VhJw0hPmYlLOAzJPWqOHEz/c6YpFnJvhZgaMF68LiM4=",
 +        "owner": "tree-sitter-grammars",
 +        "repo": "tree-sitter-meson",
-+        "rev": "aa8d472034956f94f51f2ef2cbfec4cc07efbfde"
++        "rev": "3c4304db4aca0498c5c6e238b5e1c0050bd986da"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -1657,10 +1713,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "ssh-client-config": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-+YrsA8yQ6WdiDdxSAVKN7jbiuVFo+YWZobr8aI4qyBY=",
++        "hash": "sha256-Eku1cIaopsfnrh/t8rT1Kh8n3z+8qEZ/Czx+Kw9EHcI=",
 +        "owner": "metio",
 +        "repo": "tree-sitter-ssh-client-config",
-+        "rev": "4f2a11d286a9b1e963a1ef50cdd405dcef06afff"
++        "rev": "c7a5e62c04f82f31402bf210e37175d98c71eb52"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -1681,10 +1737,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "v": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-mTs3gzBUwFnIQUdRuNWRtmgX1MY5+reES78WVB/J9dY=",
++        "hash": "sha256-B874ls05ttICZJEjlUgnW89xuvMCOO2XP6FB9pG8nlI=",
 +        "owner": "vlang",
 +        "repo": "v-analyzer",
-+        "rev": "7801a67d0583371265c2b50258ee3641c14dfdaf"
++        "rev": "1edcc6f0a634c6943cbd9df748fb3c6d5b94c467"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -1705,10 +1761,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "systemverilog": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-5y/Rer7CPNlO1O4O98mlMFnZvvUT2pMW7VsWWOYsT+4=",
++        "hash": "sha256-ltZS+oQGloLFA8BplPmPbtAs6cWoqDNFuAp8pqcO/oU=",
 +        "owner": "gmlarumbe",
 +        "repo": "tree-sitter-systemverilog",
-+        "rev": "ad3921ba232ba50cf95935bf07554b63b39a1e39"
++        "rev": "2cb57bd63138f79f9c96ba59f7ac168c44550500"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -1849,10 +1905,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "slint": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-G+qqAmKN5FbMsNeL8XAxocUDNzL2ihICxr+Miuu6qh4=",
++        "hash": "sha256-CWRJWXMioqGyHgd83HDY+joTeogAVLeBPPkVWpywo84=",
 +        "owner": "slint-ui",
 +        "repo": "tree-sitter-slint",
-+        "rev": "b22bb31bd1cf1dfc47e7432197a9474b62d05b14"
++        "rev": "0571ad2fddb0079bb5d0dc849a49ca872e21c954"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -1897,10 +1953,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "pascal": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-+82l1XDu7uLlNBfjlvGmGN1lhmwbFYnsANVn90ZQpGw=",
++        "hash": "sha256-xGyG1/WSaR7GXYiAjgCUg2vUSlLDCHRIw6SICjCW/Nk=",
 +        "owner": "Isopod",
 +        "repo": "tree-sitter-pascal",
-+        "rev": "3a274dce7346b7d5e3238ff7450e0a45c0701d78"
++        "rev": "576a5c2d1817ae4737e7159e72052eba9f0c6d82"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2125,10 +2181,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "d2": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-5OBG7FPZANtf+HoVZv9+sCC58qN4SMmHl5vxsHvj13g=",
++        "hash": "sha256-73IiuhfbCgt+TgLXLOtsm9vbXXzjEuy/1HnYVnpqdjo=",
 +        "owner": "ravsii",
 +        "repo": "tree-sitter-d2",
-+        "rev": "7bba28221d8c466d28b725124494bf89219326fd"
++        "rev": "6268cff492e3e5579a30ae81feffbe7e222f0a04"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2137,10 +2193,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "matlab": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-XY+ssw17LFZbwreI4pNRy7mr3quiYDagCClLJauUAQE=",
++        "hash": "sha256-KPta8R4EejyjUS5xCdPlrm/rXx2Mv7Keu9W/FkdrnA4=",
 +        "owner": "acristoffers",
 +        "repo": "tree-sitter-matlab",
-+        "rev": "1bdb8cf5e73620892a199f659ceb9c06d02e4b2f"
++        "rev": "04fc94a9e317dc012e209b9370ec753e69c89834"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2329,10 +2385,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "vhdl": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-MJUUqmLKzJxqeS2zIEUWli+ZJfmrkqEeTgIKSSQMiMk=",
++        "hash": "sha256-4MUbE3sKOndeBRT0G1t9QlaZvLw5I9/7220NZ/cKLuc=",
 +        "owner": "jpt13653903",
 +        "repo": "tree-sitter-vhdl",
-+        "rev": "9227191efb27264fd10544936126a26cb21522da"
++        "rev": "2c1f70a3d2fdfb5828fb87d11df58822a1d642bd"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2402,10 +2458,10 @@ index 00000000000000..8e9c0be0dfbc75
 +    "nurl": {
 +      "args": {
 +        "domain": "codeberg.org",
-+        "hash": "sha256-cQQ5M32gloD5X/qSsUDmYUTLl9g5XGmGlkPfKqeZDTs=",
++        "hash": "sha256-LTxpZnzbayhrBGwn8y9us1cU5TpInCPjA7sqV0IqBLY=",
 +        "owner": "poliorcetics",
 +        "repo": "tree-sitter-just",
-+        "rev": "c54b851bf895599349257d8c16e9b901250cd2fb"
++        "rev": "94d992e7ef78653eb0515dae64eef5a265872a1f"
 +      },
 +      "fetcher": "fetchFromGitea"
 +    },
@@ -2450,10 +2506,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "fsharp": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-0QVcjbjJ5pCC+z5wzmUxIrcSzuLs1ae0pr9t3VBBjhQ=",
++        "hash": "sha256-2lBG+NVgfs8W4ffWt+/lVefOQoCqQRQ7qH4WZNiPTl4=",
 +        "owner": "ionide",
 +        "repo": "tree-sitter-fsharp",
-+        "rev": "a19412828aec9150b8696cb6597396092b36336e"
++        "rev": "2e040feeae1044d9b763b592d83f829de5b4ec82"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2462,10 +2518,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "t32": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-2hev+G+wDfrPlSjsgCKAg5/xvHF90ggWEnHICKl30e4=",
++        "hash": "sha256-t54fDbuzHfuL3pPgJrnuFb1Eg0r2TvoF0uQMRwCiExE=",
 +        "owner": "xasc",
 +        "repo": "tree-sitter-t32",
-+        "rev": "ee52a02aa28820bd01f448f056fa8a20a55ae254"
++        "rev": "d36444f35ca71cc2dbd4c7db6ef872281fafedd1"
 +      },
 +      "fetcher": "fetchFromGitLab"
 +    },
@@ -2558,10 +2614,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "unison": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-e4N12UsSnFvhYQjtltyfFpxERcI4dyQapggf4w7WTNM=",
++        "hash": "sha256-qIS81G9IP8bN2P7mIdhhCjGmlam0WGhm0DkVeXnc0nc=",
 +        "owner": "kylegoetz",
 +        "repo": "tree-sitter-unison",
-+        "rev": "bd385224a50baa039d0390fc749be0a0a3071b75"
++        "rev": "b08375429ed3a226fd9ed2376c59960bfd3d70b5"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2618,10 +2674,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "templ": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-YcGOypjKHl3hhUGxxlOA9jQqpN0w67dpUKSonBjkhjI=",
++        "hash": "sha256-onTfjOB5ruC0Ur7H4WAf/bMrCkRZlqkds9FxWNkeENk=",
 +        "owner": "vrischmann",
 +        "repo": "tree-sitter-templ",
-+        "rev": "a9f01903f715432c289065fd608806f53523ec3e"
++        "rev": "14b3c846ca3a48df7c6f56be9b72bba3f855e86f"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2642,10 +2698,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "bitbake": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-SzHFNIeR6ukWXKkLd2Trg9zuKLMwNAolXGPIDBDaFRg=",
++        "hash": "sha256-kfEkUFm/A9ZysAMC1dPq9FlEC52mur4sSdJdnIwTOLs=",
 +        "owner": "tree-sitter-grammars",
 +        "repo": "tree-sitter-bitbake",
-+        "rev": "a5d04fdb5a69a02b8fa8eb5525a60dfb5309b73b"
++        "rev": "9e1af186266318c15899a35cb4f44feb3e1215dc"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2822,10 +2878,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "rpmspec": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-KAn0Oymd2mjBvWULkt43jYQhdm/SnmZcNGKX5QLVBhk=",
++        "hash": "sha256-0zh3jK0ZymSiJ6wrTJqlRoCB5kgcBnt9QdLxTg9kpTM=",
 +        "owner": "cryptomilk",
 +        "repo": "tree-sitter-rpmspec",
-+        "rev": "ea82a3995d079055fa08133319a1f22aa68c5b4d"
++        "rev": "34b61f20b36efb237b2d7fcf6e064feec1dc95b9"
 +      },
 +      "fetcher": "fetchFromGitLab"
 +    },
@@ -2846,10 +2902,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "ohm": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-phH6FHdP9ycVXSzsON0/IyEuqkR65/8cNxJcTOBr3JE=",
++        "hash": "sha256-H0gyjfgCkN47YJN+44plWq3MqaROtC6XmVal1JUeThg=",
 +        "owner": "novusnota",
 +        "repo": "tree-sitter-ohm",
-+        "rev": "a1de3e748a185a335b446613aaeff1eb10e83cdf"
++        "rev": "9b24a72929be9b587d487f765bb44f5aa77cdbb2"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2858,10 +2914,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "earthfile": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-eeXzc+thSPey7r59QkJd5jgchZRhSwT5isSljYLBQ8k=",
++        "hash": "sha256-9q6lA1s28ra7BLqvTRU8DrjIq1XChoyKTCdwLveAO+s=",
 +        "owner": "glehmann",
 +        "repo": "tree-sitter-earthfile",
-+        "rev": "5baef88717ad0156fd29a8b12d0d8245bb1096a8"
++        "rev": "19724a996d344665aac0a3901badb2e278796bf7"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2954,10 +3010,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "glimmer-typescript": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-3cJI6vcbU62kUIhphprNeAl9RyY9TThrzVeArdLfxnI=",
++        "hash": "sha256-/Iy+nWYtiSXhwZBL1RD1eqYFyTvA0M4MxC3DCzDZVsw=",
 +        "owner": "ember-tooling",
 +        "repo": "tree-sitter-glimmer-typescript",
-+        "rev": "12d98944c1d5077b957cbdb90d663a7c4d50118c"
++        "rev": "d4485f6d69392428cd8bbb4cbc035ddea5520ad5"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -2990,10 +3046,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "circom": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-aHPAC4dDh+HYeoQTxAGwuu3DxpBM8kab718X5lcsX/I=",
++        "hash": "sha256-Q7Pcu+KZxdUmVkc7DXoac8ttbvRkLYK76p+nT46AT18=",
 +        "owner": "Decurity",
 +        "repo": "tree-sitter-circom",
-+        "rev": "75f447fd955ec59082103f7e12fa46953d3f9484"
++        "rev": "2b08e767722ba5474f5ae1d10158f78956602e2a"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3051,10 +3107,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "amber": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-vEEjHg/qRFfgA8AEWP7hp28/rxBCjPTvxLSMnvlXyi8=",
++        "hash": "sha256-b1OvWuLeKKRnPZWj1thKThcUKKg2hWBd7nl52bZX2ao=",
 +        "owner": "amber-lang",
 +        "repo": "tree-sitter-amber",
-+        "rev": "107c6d4a420fb0c5962b62ebd9347b7eb0015957"
++        "rev": "258055584785afd219e36a6497141ebe7230c11a"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3147,10 +3203,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "tera": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-44OU5GwnxV9ilUvVvb5XFAcLqh53jCxg2Dw7BP604zs=",
++        "hash": "sha256-CJEyvLZKazX97yGpa4VOEGOapb8S3ofzd0uccOP4XOM=",
 +        "owner": "uncenter",
 +        "repo": "tree-sitter-tera",
-+        "rev": "5fff1363a3e474765ee8dfd546630c2a8a7c6cc4"
++        "rev": "72c5edefc3cb0a1be52a5722dc1daf5e1dab0629"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3267,10 +3323,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "pug": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-Yk1oBv9Flz+QX5tyFZwx0y67I5qgbnLhwYuAvLi9eV8=",
++        "hash": "sha256-OABjNcn6/6hn1wDfO7QeDIRYgD88fnSu4S6LyOwyQMI=",
 +        "owner": "zealot128",
 +        "repo": "tree-sitter-pug",
-+        "rev": "13e9195370172c86a8b88184cc358b23b677cc46"
++        "rev": "27d9808b06cd63b3ec0f04aa4ea2e1932bd334aa"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3339,10 +3395,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "caddyfile": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-WAH74oojTwe7wHG5Czr4Tp88nDT4tLk19S+patTpCTI=",
++        "hash": "sha256-KZQA0bwXKzxt4XifpgI2B2ZayEpk5+/Hv1u+pBaEofA=",
 +        "owner": "caddyserver",
 +        "repo": "tree-sitter-caddyfile",
-+        "rev": "d3028c25872c8fbe90ae5949245034e6d8545ad7"
++        "rev": "2cf2bf529928e4b3dd1f43d80504cf5635eb6a41"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3460,10 +3516,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "slisp": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-eWkxmGZdXPnYS10vA2cF5yDlk7DtwZ1gZBUaf16yufs=",
++        "hash": "sha256-cMGdVE/Q1Hd5z6zIsglm1gTrdrrI8eggkFlON/5J2T8=",
 +        "owner": "~xguerin",
 +        "repo": "tree-sitter-slisp",
-+        "rev": "003be20670aa0da820b7d6fc2d2c7050df5b1454"
++        "rev": "b6acec50cdbfe0880b38fb3059de8aa9673d566e"
 +      },
 +      "fetcher": "fetchFromSourcehut"
 +    },
@@ -3667,10 +3723,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "tql": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-vK0YQJty+9Gm0M9a5cwr3zL80clM4tXf7NlSVX0Xu0c=",
++        "hash": "sha256-IFvW+tSkHiE3jppB3n66FmwY4LhbHbpCigdWO1brcKI=",
 +        "owner": "tenzir",
 +        "repo": "tree-sitter-tql",
-+        "rev": "caef7097a75e75c677205de931b56ba4825985ed"
++        "rev": "ee34f433e42dfe9222b26c9b75172fee18f8dfac"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3679,10 +3735,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "moonbit": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-z912UtIX8619N3rVlX0xhCv3vB0M+xc+e+pgn9UUyGU=",
++        "hash": "sha256-S/LH81f+fcVzWmk0BWL+DVZHt6E26odZsbdBp5HMHN0=",
 +        "owner": "moonbitlang",
 +        "repo": "tree-sitter-moonbit",
-+        "rev": "dd8c9ebab659cf5cd039342704e42aca88b2b34a"
++        "rev": "98afc8aa436f1dba3eb7f8bcd8a77322a5af7d33"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3763,10 +3819,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "batch": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-Q8R5gWeEYkdoROa/elBjVEn+Vz7HydDguGDN5C6o3Zw=",
++        "hash": "sha256-a4fqWXJwfbNlQzvUVzpu6xlK/W6n7SdoAvmN9k+l75o=",
 +        "owner": "wharflab",
 +        "repo": "tree-sitter-batch",
-+        "rev": "2aa22f00d7f5bbe58556b8eef0b1fc1629508603"
++        "rev": "5bfccb9ec37b510ff930ee5c02d716d71f70b44f"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3787,10 +3843,10 @@ index 00000000000000..8e9c0be0dfbc75
 +  "goose": {
 +    "nurl": {
 +      "args": {
-+        "hash": "sha256-xjh+PQecQHuNpvmY2VJYSPQbig88I3EI7g0MzA3hEbU=",
++        "hash": "sha256-tNjzqmJCs5npnDHUQlWFV41vgBxbWXykv1uG0CUx0c8=",
 +        "owner": "aardappel",
 +        "repo": "goose",
-+        "rev": "96bc6e2d0efaa1dd87ec1b645d9f6a799590c242"
++        "rev": "a051413df07af42c1bcfb1fa2c75883c438b0c7f"
 +      },
 +      "fetcher": "fetchFromGitHub"
 +    },
@@ -3799,10 +3855,10 @@ index 00000000000000..8e9c0be0dfbc75
 +}
 diff --git a/pkgs/by-name/mi/mitos/package.nix b/pkgs/by-name/mi/mitos/package.nix
 new file mode 100644
-index 00000000000000..455140c44e400d
+index 00000000000000..b3723f36714e0b
 --- /dev/null
 +++ b/pkgs/by-name/mi/mitos/package.nix
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,173 @@
 +{
 +  lib,
 +  runCommand,
@@ -3870,7 +3926,7 @@ index 00000000000000..455140c44e400d
 +          )
 +          {
 +            gdscript = "sha256-w6o4tzIGa2G9/n/91o515o171y/UabPg/BUoZKpAw28=";
-+            rpmspec = "sha256-+CR7OIYncnU+5KWrxX26Gs2clgGxQd+dujAYcnexuWo=";
++            rpmspec = "sha256-vi97XmkPccUYI8Gh4tZ+xVkTNhXhOSDAsDqrOWUUQ0w=";
 +          }
 +    )
 +  ];
@@ -3898,6 +3954,9 @@ index 00000000000000..455140c44e400d
 +    with open(languages_toml, "rb") as f:
 +        config = tomllib.load(f)
 +    excluded = config.get("use-grammars", {}).get("except", [])
++    # its repo uses SHA-256 commits, which nurl can't fetch, so it is
++    # missing from grammars.json
++    excluded.append("sudoers")
 +
 +    # index built grammars by their `-` name, the only form both sides share
 +    built = {}
