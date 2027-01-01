@@ -88,7 +88,7 @@ follows.nixpkgs = "nixpkgs"
 
 [inputs.nixpkgs]
 url = "github:nixos/nixpkgs/nixpkgs-unstable"
-patches = ["https://github.com/NixOS/nixpkgs/pull/576743", "https://github.com/NixOS/nixpkgs/pull/607607"]
+patches = ["https://github.com/NixOS/nixpkgs/pull/576743"]
 
 [inputs.rerun-skills]
 url = "github:rerun-io/rerun"
